@@ -11,13 +11,25 @@
   --cobalt-wash: #eaf0fb;
   --cobalt-tint: #cfe0ff;
   --signal: #c4231a;
-  --serif: "Source Serif 4", Georgia, Cambria, "Times New Roman", serif;
+  --serif: "Source Serif 4", "Serif Fallback Georgia", "Serif Fallback Noto", Georgia, Cambria, "Times New Roman", serif;
   --sans: "Source Sans 3", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
   --shell: 1240px;
   --gut: clamp(20px, 4vw, 48px);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --section: clamp(64px, 8vw, 120px);
 }
+
+/* Georgia (iPhone, Mac, Windows) and Noto Serif (Android) are wider than Source Serif 4, so before the web font
+   arrives the hero title wrapped onto an extra line and the page jumped when it swapped in (layout shift 0.157).
+   These faces shrink each fallback to Source Serif 4's width, measured on the page's Vietnamese text on 30/11/2026. */
+@font-face { font-family: "Serif Fallback Georgia"; src: local("Georgia"); font-weight: 400; size-adjust: 89.6%; }
+@font-face { font-family: "Serif Fallback Georgia"; src: local("Georgia Bold"), local("Georgia-Bold"); font-weight: 600 700; size-adjust: 80.5%; }
+@font-face { font-family: "Serif Fallback Georgia"; src: local("Georgia Italic"), local("Georgia-Italic"); font-style: italic; font-weight: 400; size-adjust: 84.6%; }
+@font-face { font-family: "Serif Fallback Georgia"; src: local("Georgia Bold Italic"), local("Georgia-BoldItalic"); font-style: italic; font-weight: 600 700; size-adjust: 77.1%; }
+@font-face { font-family: "Serif Fallback Noto"; src: local("Noto Serif"), local("NotoSerif-Regular"); font-weight: 400; size-adjust: 85.2%; }
+@font-face { font-family: "Serif Fallback Noto"; src: local("Noto Serif Bold"), local("NotoSerif-Bold"); font-weight: 600 700; size-adjust: 83.4%; }
+@font-face { font-family: "Serif Fallback Noto"; src: local("Noto Serif Italic"), local("NotoSerif-Italic"); font-style: italic; font-weight: 400; size-adjust: 83.4%; }
+@font-face { font-family: "Serif Fallback Noto"; src: local("Noto Serif Bold Italic"), local("NotoSerif-BoldItalic"); font-style: italic; font-weight: 600 700; size-adjust: 80.7%; }
 
 *,
 *::before,
