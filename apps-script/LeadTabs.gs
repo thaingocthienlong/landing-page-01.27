@@ -63,7 +63,7 @@ function leadGroup_(content) {
   if (c.indexOf('k1k3') === 0) return 'K1K3';
   if (c.indexOf('k2') === 0) return 'K2';
   if (c.indexOf('gen') === 0) return 'GEN';
-  if (/^gg-(r|gv|dl|k2|k3|rmk)$/.test(c)) return c.toUpperCase(); // Google ad groups: utm_content is the whole code
+  if (/^gg-(r|gv|dl|k2|k3|rmk|lv|yt|kt|gd)$/.test(c)) return c.toUpperCase(); // Google ad groups: utm_content is the whole code (dl: before 01/12)
   return '';
 }
 

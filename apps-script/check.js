@@ -1070,6 +1070,8 @@ assert.deepStrictEqual(post(FORM), { ok: true, duplicate: true });
     ['Quảng cáo Google', 'Quảng cáo Google', 'Quảng cáo Google', 'Email/Zalo của Viện', 'Email/Zalo của Viện']);
   assert.strictEqual(ctx.leadSource_(true, { utm_source: 'google', utm_medium: 'display' }), 'Quảng cáo Google');
   assert.deepStrictEqual(['gg-r', 'GG-GV', 'gg-dl', 'gg-k2', 'gg-k3', 'gg-rmk', 'gg-x', 'gg-'].map((v) => ctx.leadGroup_(v)), ['GG-R', 'GG-GV', 'GG-DL', 'GG-K2', 'GG-K3', 'GG-RMK', '', '']);
+  // 01/12: Search campaign split into 8 ad groups by audience (plan Table 1)
+  assert.deepStrictEqual(['gg-lv', 'gg-yt', 'GG-KT', 'gg-gd'].map((v) => ctx.leadGroup_(v)), ['GG-LV', 'GG-YT', 'GG-KT', 'GG-GD']);
   assert.deepStrictEqual(['Email', 'Zalo', 'Hội nhóm Facebook', 'Website Viện Phương Nam', 'Người quen giới thiệu', 'Khác', ''].map((biet_qua) => ctx.leadSource_(false, { biet_qua })),
     ['Email/Zalo của Viện', 'Email/Zalo của Viện', 'Facebook tự nhiên', 'Website', 'Người quen giới thiệu', 'Khác', 'Chưa rõ']);
   assert.deepStrictEqual(['Gói 1', 'Gói 2', 'Gói 3', 'Gói 5', 'Gói 6'].map((package_id) => ctx.leadInterest_(false, { package_id })),
