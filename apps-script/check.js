@@ -8,6 +8,8 @@ const assert = require('assert');
 
 const OWNER = 'owner@example.com';
 const sheets = {};
+// Other spreadsheets, by id, for SpreadsheetApp.openById (the file Meta writes its leads to).
+const otherBooks = {};
 const cache = new Map();
 const props = {};
 const triggers = [];
@@ -123,6 +125,10 @@ const textOutput = (text) => {
 const ctx = vm.createContext({
   SpreadsheetApp: {
     getActiveSpreadsheet: () => book,
+    openById(id) {
+      if (!otherBooks[id]) throw new Error('Không tìm thấy tệp: ' + id);
+      return otherBooks[id];
+    },
     getActiveRange: () => ui.range,
     newDataValidation() {
       const rule = {};
@@ -182,7 +188,8 @@ const ctx = vm.createContext({
       const trigger = { handler };
       // Non-enumerable, so a trigger still deepEquals a plain { handler }.
       Object.defineProperty(trigger, 'getHandlerFunction', { value: () => handler });
-      const builder = { forSpreadsheet: () => builder, onEdit: () => builder, create: () => { triggers.push(trigger); return trigger; } };
+      const builder = { forSpreadsheet: () => builder, onEdit: () => builder, timeBased: () => builder,
+        everyMinutes: (n) => { trigger.everyMinutes = n; return builder; }, create: () => { triggers.push(trigger); return trigger; } };
       return builder;
     }
   },
@@ -205,7 +212,7 @@ const ctx = vm.createContext({
   handleChat_: () => textOutput('{"ok":true,"chat":true}')
 });
 
-for (const file of ['Code.gs', 'Ledger.gs', 'LedgerMail.gs', 'BotApi.gs', 'Leads.gs', 'LeadTabs.gs']) {
+for (const file of ['Code.gs', 'Ledger.gs', 'LedgerMail.gs', 'BotApi.gs', 'Leads.gs', 'LeadTabs.gs', 'MetaLeads.gs']) {
   const full = path.join(__dirname, file);
   if (fs.existsSync(full)) vm.runInContext(fs.readFileSync(full, 'utf8'), ctx, { filename: full });
 }
@@ -1394,6 +1401,95 @@ assert.deepStrictEqual(post(FORM), { ok: true, duplicate: true });
   assert.deepStrictEqual(post({ ...FORM, form_type: 'dang_ky' }), { ok: true });
   assert.strictEqual(mail.calls.filter((m) => m.to === FORM.emailcontact).length, 1, 'one receipt after setupLedger');
   assert.deepStrictEqual(sheets['Nhật ký'].data.slice(1).map((j) => j[3]), ['đăng ký', 'email xác nhận'], 'and it is the ledger that sent it');
+}
+
+// MetaLeads.gs: the instant-form leads Meta's Google Sheets connection writes to its own file reach "Theo dõi lead".
+{
+  const TRACK = 'Theo dõi lead';
+  const row = (n) => sheets[TRACK].data[n - 1];
+  // A to V as the real tab has them: formulas in D, E, Q, T and the checkbox in N on every row.
+  const prefill = () => {
+    const t = fakeSheet(TRACK);
+    t.id = ctx.TRACK_SHEET_ID;
+    t.data.push(['Thời gian nhận', 'Họ và tên', 'Số điện thoại', 'SĐT chuẩn', 'Trùng', 'Kênh', 'Nguồn', 'Mã nhóm', 'Mã QC', 'Hướng quan tâm', 'Hình thức học',
+      'Hợp lệ', 'Trạng thái', 'Đã từng', 'Phụ trách', 'Liên hệ', 'Phút', 'Gói', 'Ghi chú', 'Số', 'Căn cứ nguồn', 'Liên hệ gần nhất']);
+    for (let i = 0; i < 10; i++) t.data.push(['', '', '', '=D', '=E', '', '', '', '', '', '', '', '', 'FALSE', '', '', '=Q', '', '', '=T', '', '']);
+  };
+  // A tab of Meta's file: not in this workbook.
+  const metaTab = (name, rows) => {
+    const t = fakeSheet(name);
+    delete sheets[name];
+    rows.forEach((r) => t.data.push(r));
+    return t;
+  };
+  const HEAD = ['id', 'created_time', 'ad_id', 'ad_name', 'adset_name', 'campaign_name', 'form_id', 'form_name', 'is_organic', 'platform',
+    'quý_anh/chị_hiện_đang_công_tác_trong_lĩnh_vực_nào?', 'full_name', 'phone_number', 'email', 'lead_status'];
+  const lead = (id, time, name, phone, extra = {}) => {
+    const r = ['l:' + id, time, '120248', 'QC K2 video', 'G4_K2', 'LEADS_K2', '998', 'FORM_G4_K2', 'false', 'fb',
+      'dược_sĩ_/_nhân_sự_ngành_dược', name, phone, 'a@example.com', 'CREATED'];
+    Object.entries(extra).forEach(([k, v]) => { r[HEAD.indexOf(k)] = v; });
+    return r;
+  };
+
+  // The helpers.
+  assert.deepStrictEqual(['FORM_G4_K2', 'form k1k3 dec', 'GEN01 video', 'GENERAL', 'G4', ''].map((n) => ctx.metaGroup_([n])), ['K2', 'K1K3', 'GEN', '', '', '']);
+  assert.deepStrictEqual(['created_time', 'Số điện thoại', 'Full Name', 'quý_anh/chị'].map((h) => ctx.META_FIELDS[ctx.metaKey_(h)] || ''), ['created', 'phone', 'name', '']);
+  assert.deepStrictEqual(['2026-12-02T07:07:33+0000', '2026-12-02T14:07:33+07:00', '2026-12-02 14:07', '02/12/2026 14:07:33', new Date(Date.UTC(2026, 11, 2, 7, 7, 33))]
+    .map((v) => ctx.metaStamp_(ctx.metaDate_(v))), ['02/12/2026 14:07:33', '02/12/2026 14:07:33', '02/12/2026 14:07:00', '02/12/2026 14:07:33', '02/12/2026 14:07:33']);
+  assert.strictEqual(ctx.metaDate_('hôm qua'), null);
+
+  reset();
+  prefill();
+  row(2).splice(1, 2, 'Dược Lan', '0968996333'); // typed in from the inbox before the connection
+  const src = metaTab('Leads K2', [HEAD,
+    lead('111', '2026-12-01T15:27:00+0000', 'Dược Lan', 'p:+84968996333'),
+    lead('222', '2026-12-02T07:07:33+0000', 'Hoàng Nam', 'p:+84976122968'),
+    lead('333', '2026-12-02T08:00:00+0000', 'Mai Hoa', 'p:+84912000111', { is_organic: 'true', form_name: 'FORM_FANPAGE', adset_name: '', campaign_name: '', ad_name: '' })]);
+  otherBooks.META = { getSheets: () => [src], getSheetByName: (n) => (n === src.getName() ? src : null) };
+
+  // Without the file's id it refuses, and installs nothing.
+  assert.throws(() => ctx.setupMetaLeads(), /META_LEADS_SHEET_ID/);
+  assert.deepStrictEqual([triggers.length, lock.held], [0, 0]);
+  props.META_LEADS_SHEET_ID = 'META';
+  assert.match(ctx.setupMetaLeads(), /1 tab có lead\)\. Lần đầu: thêm 2 dòng vào Theo dõi lead, 1 lead đã có sẵn/);
+  assert.deepStrictEqual(plain(triggers), [{ handler: 'syncMetaLeads', everyMinutes: 10 }]);
+  ctx.setupMetaLeads();
+  assert.strictEqual(triggers.length, 1, 'running setup again keeps one trigger');
+
+  // The adviser's row is left alone; the new leads take the next free rows, around the formulas.
+  assert.deepStrictEqual(plain(row(2)).slice(0, 3).concat(row(2)[18]), ['', 'Dược Lan', '0968996333', '']);
+  assert.deepStrictEqual(plain(row(3)), ['02/12/2026 14:07:33', 'Hoàng Nam', '0976122968', '=D', '=E', 'Meta - instant form', 'Quảng cáo Meta', 'K2', '',
+    'Khóa 2: Phân tích chi phí - hiệu quả trong y tế', '', 'Chờ kiểm', 'Mới', false, '', '', '=Q', '',
+    'Instant form Meta FORM_G4_K2. quý anh/chị hiện đang công tác trong lĩnh vực nào?: dược sĩ / nhân sự ngành dược. Email: a@example.com', '=T',
+    'Form: FORM_G4_K2 | Chiến dịch: LEADS_K2 | Nhóm QC: G4_K2 | QC: QC K2 video | Nền tảng: fb | Lead ID: 222', '']);
+  assert.deepStrictEqual([row(4)[6], row(4)[7], row(4)[9]], ['Facebook tự nhiên', '', 'Chưa rõ, cần tư vấn'], 'an organic lead gets no ad group');
+  assert.deepStrictEqual(sheets['Lead Meta form'].data.slice(1).map((r) => [r[0], r[3], r[5]]),
+    [['111', '0968996333', 'Đã có sẵn ở dòng 2'], ['222', '0976122968', 'Thêm dòng 3'], ['333', '0912000111', 'Thêm dòng 4']]);
+
+  // Nothing new: nothing changes, even after staff clear a copied row.
+  row(4).splice(0, 3, '', '', '');
+  const before = JSON.stringify(sheets[TRACK].data);
+  assert.deepStrictEqual(plain(ctx.syncMetaLeads()), { tabs: 1, added: 0, noted: 0, known: 0 });
+  assert.strictEqual(JSON.stringify(sheets[TRACK].data), before);
+
+  // A new form from a known number adds a note; Meta's next form (a second tab, a date cell) adds a row in the freed row.
+  src.data.push(lead('444', '2026-12-02T09:00:00+0000', 'Hoàng Nam', 'p:+84976122968'));
+  const src2 = metaTab('Leads K1K3', [HEAD, lead('555', new Date(Date.UTC(2026, 11, 2, 10, 0, 0)), 'Trần An', '0901 234 567', { form_name: 'FORM_G3_K1K3_HI_DEC26' })]);
+  otherBooks.META.getSheets = () => [src, src2, metaTab('Ghi chú', [['Cách dùng'], ['...']])];
+  assert.deepStrictEqual(plain(ctx.syncMetaLeads()), { tabs: 2, added: 1, noted: 1, known: 0 });
+  assert.strictEqual(row(3)[18].split('\n')[1], '02/12 16:00: gửi thêm instant form Meta FORM_G4_K2');
+  assert.deepStrictEqual([row(4)[0], row(4)[2], row(4)[7], row(4)[9], row(4)[18]],
+    ['02/12/2026 17:00:00', '0901234567', 'K1K3', 'Khóa 1 + Khóa 3', 'Instant form Meta FORM_G3_K1K3_HI_DEC26. quý anh/chị hiện đang công tác trong lĩnh vực nào?: dược sĩ / nhân sự ngành dược. Email: a@example.com']);
+
+  // A registration holding the lock: this run gives way and the next one picks the leads up.
+  lock.failAt = lock.waits + 1;
+  assert.deepStrictEqual(plain(ctx.syncMetaLeads()), { busy: true });
+  // META_LEADS_TAB names the tabs to read.
+  props.META_LEADS_TAB = 'Không có';
+  assert.throws(() => ctx.syncMetaLeads(), /Không thấy tab "Không có"/);
+  assert.strictEqual(lock.held, 0, 'the lock is always released');
+  ctx.stopMetaLeads();
+  assert.strictEqual(triggers.length, 0);
 }
 
 // The ledger setup adds Ledger.gs and LedgerMail.gs but not Leads.gs: its emails must build from Code.gs alone.
