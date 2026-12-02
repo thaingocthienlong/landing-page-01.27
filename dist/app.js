@@ -11,15 +11,25 @@
     if (fb && typeof window.fbq === "function") window.fbq("track", fb.name, fb.params || {});
   };
 
-  // The registration form is the only form, and the Meta ads optimise for Lead, so a registration reports Lead as well as CompleteRegistration.
+  const adsLeadConversion = (params = {}) => {
+    const t = window.VPN_TRACKING || {};
+    if (t.adsId && t.adsLeadLabel && typeof window.gtag === "function") {
+      window.gtag("event", "conversion", { send_to: `${t.adsId}/${t.adsLeadLabel}`, ...params });
+    }
+  };
+
+  // The Meta ads optimise for Lead, so a full registration reports Lead as well as CompleteRegistration.
   const trackRegistration = (payload) => {
     const value = Number(((payload.package.match(/(\d{1,3}(?:\.\d{3})+)/) || [])[1] || "0").replace(/\./g, ""));
     track("generate_lead", { form_id: "consultation-form", currency: "VND", value, package: payload.package_id }, { name: "Lead", params: { currency: "VND", value, content_name: payload.package_id } });
     track("registration_complete", { currency: "VND", value, package: payload.package_id }, { name: "CompleteRegistration", params: { currency: "VND", value, content_name: payload.package_id } });
-    const t = window.VPN_TRACKING || {};
-    if (t.adsId && t.adsLeadLabel && typeof window.gtag === "function") {
-      window.gtag("event", "conversion", { send_to: `${t.adsId}/${t.adsLeadLabel}`, currency: "VND", value });
-    }
+    adsLeadConversion({ currency: "VND", value });
+  };
+
+  // A quick registration has no package yet: it is a Lead and the Ads lead conversion, not a CompleteRegistration.
+  const trackQuickRegistration = () => {
+    track("generate_lead", { form_id: "quick-form" }, { name: "Lead" });
+    adsLeadConversion();
   };
 
   /* ---------- ad attribution: the first UTM set seen in this tab session, sent with the registration form ---------- */
@@ -1085,16 +1095,68 @@
     }, { passive: true });
   };
 
-  /* ---------- registration form: three steps, local validation only ---------- */
+  /* ---------- send dialog: one modal for both registration forms ---------- */
 
-  const setupForm = () => {
-    const form = document.querySelector("#consultation-form");
-    const error = document.querySelector("#consultation-error");
-    const status = document.querySelector("#consultation-status");
-    if (!form || !error || !status) return;
+  // Sending opens a modal the learner cannot dismiss; the same modal then reports the result.
+  // job: send() posts and throws on failure; focus goes to job.done after a success, job.back after a failure.
+  const sendWithDialog = (() => {
+    const dialog = document.querySelector("#send-dialog");
+    if (!dialog) return null;
+    const title = dialog.querySelector("#send-dialog-title");
+    const text = dialog.querySelector("#send-dialog-text");
+    const retryButton = dialog.querySelector("[data-send-retry]");
+    const closeButton = dialog.querySelector("[data-send-close]");
+    const TEXT = {
+      sending: ["Đang gửi đăng ký", "Vui lòng chờ trong giây lát và không đóng trang."],
+      // Same promise as the confirmation email (receiptHtml_ in apps-script/Code.gs).
+      ok: ["Đã gửi đăng ký thành công", "Viện Phương Nam (Ms. Vy/Ms. Thảo) sẽ liên hệ anh/chị qua Zalo/điện thoại để tư vấn các thông tin về khóa học và hướng dẫn các bước tiếp theo."],
+      fail: ["Chưa gửi được đăng ký", "Thông tin anh/chị đã nhập vẫn được giữ lại. Vui lòng bấm “Gửi lại”, hoặc gọi Viện để đăng ký qua điện thoại:"],
+    };
+    let job = null;
+    const set = (state) => {
+      dialog.dataset.state = state;
+      [title.textContent, text.textContent] = TEXT[state];
+      retryButton.hidden = state !== "fail";
+      closeButton.hidden = state === "sending";
+      if (!dialog.open) dialog.showModal();
+      ({ sending: dialog, ok: closeButton, fail: retryButton })[state].focus();
+    };
+    const run = async (next) => {
+      job = next;
+      set("sending");
+      try {
+        await next.send();
+        set("ok");
+      } catch {
+        set("fail");
+      }
+    };
+    dialog.addEventListener("cancel", (event) => {
+      if (dialog.dataset.state === "sending") event.preventDefault();
+    });
+    // The body fills the box, so a click whose target is the dialog itself landed on the dim backdrop.
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog && dialog.dataset.state !== "sending") dialog.close();
+    });
+    dialog.addEventListener("close", () => {
+      (dialog.dataset.state === "ok" ? job?.done : job?.back)?.focus({ preventScroll: true });
+    });
+    closeButton.addEventListener("click", () => dialog.close());
+    retryButton.addEventListener("click", () => run(job));
+    return run;
+  })();
+
+  /* ---------- registration forms: the quick one (one step) and the full one (three steps), local validation ---------- */
+
+  const setupForm = (form) => {
+    const error = form.querySelector(".feedback-error");
+    const status = form.querySelector(".feedback-status");
+    if (!error || !status || !sendWithDialog) return;
+    // The quick form is a lead an adviser calls back; the server files it like the assistant's phone card, with the email.
+    const quick = form.dataset.formType === "dang_ky_nhanh";
 
     const steps = [...form.querySelectorAll(".step")];
-    const stepperItems = [...document.querySelectorAll("[data-stepper-item]")];
+    const stepperItems = [...(form.closest(".registration-grid")?.querySelectorAll("[data-stepper-item]") || [])];
     const stepCount = form.querySelector("[data-step-count]");
     const prevButton = form.querySelector("[data-step-prev]");
     const nextButton = form.querySelector("[data-step-next]");
@@ -1182,8 +1244,8 @@
         else item.removeAttribute("aria-current");
       });
       if (stepCount) stepCount.textContent = `Bước ${index + 1} / ${steps.length}`;
-      prevButton.hidden = index === 0;
-      nextButton.hidden = index === steps.length - 1;
+      if (prevButton) prevButton.hidden = index === 0;
+      if (nextButton) nextButton.hidden = index === steps.length - 1;
       submitButton.hidden = index !== steps.length - 1;
       if (focus) {
         form.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
@@ -1206,7 +1268,7 @@
       if (event.target?.name === "biet_qua") syncSourceOther();
     });
     let started = false;
-    nextButton.addEventListener("click", () => {
+    nextButton?.addEventListener("click", () => {
       clearFeedback();
       if (!validateStep(current)) return;
       if (!started) {
@@ -1215,7 +1277,7 @@
       }
       show(current + 1, { focus: true });
     });
-    prevButton.addEventListener("click", () => {
+    prevButton?.addEventListener("click", () => {
       clearFeedback();
       show(current - 1, { focus: true });
     });
@@ -1230,6 +1292,14 @@
     const collect = () => {
       const data = new FormData(form);
       const get = (name) => String(data.get(name) || "").trim();
+      const page = window.location.href.split("#")[0];
+      const elapsed = Math.round((Date.now() - openedAt) / 1000);
+      if (quick) {
+        return {
+          ho_ten: get("ho_ten"), emailcontact: get("emailcontact"), so_dien_thoai: get("phoneregister"), huong_quan_tam: "Chưa rõ, cần tư vấn", hinh_thuc_hoc: "Chưa quyết định",
+          agreement: form.agreement.checked, page, elapsed, website: get("website"),
+        };
+      }
       const choice = form.querySelector('input[name="goi_dang_ky"]:checked')?.closest(".choice");
       const packageLabel = choice ? `${choice.querySelector("strong").textContent.trim()} (${choice.querySelector("small").textContent.trim()})` : "";
       return {
@@ -1237,7 +1307,7 @@
         phoneregister: get("phoneregister"), gioi_tinh: get("gioi_tinh"), ngay_sinh: birthText(), tinh_thanh: get("tinh_thanh"),
         vi_tri: get("vi_tri"), don_vi: get("don_vi"),
         biet_qua: get("biet_qua"), biet_qua_other: get("biet_qua_other"), agreement: form.agreement.checked,
-        page: window.location.href.split("#")[0], elapsed: Math.round((Date.now() - openedAt) / 1000), website: get("website"), dot: get("dot"),
+        page, elapsed, website: get("website"), dot: get("dot"),
       };
     };
 
@@ -1249,29 +1319,29 @@
       status.focus({ preventScroll: true });
     };
 
-    const send = async () => {
-      setSending(submitButton, true);
-      form.setAttribute("aria-busy", "true");
-      try {
-        const payload = withAttribution("dang_ky", collect());
-        const response = await fetch(form.dataset.endpoint.trim(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
-        const result = await response.json();
-        if (!result.ok) throw new Error(result.error || "rejected");
-        // A repeat within ten minutes is answered ok but was already counted.
-        if (!result.duplicate) trackRegistration(payload);
-        form.reset();
-        syncSourceOther();
-        show(0);
-        // Same promise as the confirmation email (receiptHtml_ in apps-script/Code.gs).
-        showMessage("Đã gửi đăng ký thành công. Viện Phương Nam (Ms. Vy/Ms. Thảo) sẽ liên hệ anh/chị qua Zalo/điện thoại để tư vấn các thông tin về khóa học và hướng dẫn các bước tiếp theo.");
-      } catch {
-        error.textContent = "Chưa gửi được thông tin đăng ký. Dữ liệu bạn đã nhập vẫn được giữ lại; vui lòng thử lại hoặc gọi (028) 2242 6789 / 0949 761 636.";
-        error.hidden = false;
-      } finally {
-        setSending(submitButton, false);
-        form.removeAttribute("aria-busy");
-      }
-    };
+    // After a success the full form is back on step 1 with its submit button hidden, so focus goes to "Tiếp tục".
+    const send = () => sendWithDialog({
+      done: nextButton || submitButton,
+      back: submitButton,
+      send: async () => {
+        setSending(submitButton, true);
+        form.setAttribute("aria-busy", "true");
+        try {
+          const payload = withAttribution(quick ? "dang_ky_nhanh" : "dang_ky", collect());
+          const response = await fetch(form.dataset.endpoint.trim(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+          const result = await response.json();
+          if (!result.ok) throw new Error(result.error || "rejected");
+          // A repeat within ten minutes is answered ok but was already counted.
+          if (!result.duplicate) (quick ? trackQuickRegistration : trackRegistration)(payload);
+          form.reset();
+          syncSourceOther();
+          show(0);
+        } finally {
+          setSending(submitButton, false);
+          form.removeAttribute("aria-busy");
+        }
+      },
+    });
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -1311,6 +1381,8 @@
     });
     document.querySelectorAll("[data-pick-package]").forEach((link) => {
       link.addEventListener("click", () => {
+        // A chosen package belongs to the full form, which sits in the second registration tab.
+        document.querySelector("#reg-tab-full")?.click();
         const radio = [...document.querySelectorAll('input[name="goi_dang_ky"]')].find((input) => input.value === link.dataset.pickPackage);
         if (!radio) return;
         radio.checked = true;
@@ -1366,9 +1438,8 @@
 
   /* ---------- course outline: tabs, lesson accordion ---------- */
 
-  const setupOutline = () => {
-    const tabs = [...document.querySelectorAll("[data-outline-tab]")];
-    if (!tabs.length) return;
+  // Tabs that each show their own panel (aria-controls): the outline's and the registration's.
+  const wireTabs = (tabs) => {
     const panels = tabs.map((tab) => document.getElementById(tab.getAttribute("aria-controls")));
     const select = (index, focus) => {
       tabs.forEach((tab, i) => {
@@ -1389,6 +1460,12 @@
         select((next + tabs.length) % tabs.length, true);
       });
     });
+  };
+
+  const setupOutline = () => {
+    const tabs = [...document.querySelectorAll("[data-outline-tab]")];
+    if (!tabs.length) return;
+    wireTabs(tabs);
 
     const setLesson = (lesson, open) => {
       lesson.classList.toggle("is-open", open);
@@ -2117,7 +2194,8 @@
   setupExpiry();
   setupSideNav();
   setupMobileNav();
-  setupForm();
+  wireTabs([...document.querySelectorAll("[data-reg-tab]")]);
+  document.querySelectorAll(".reg-form").forEach(setupForm);
   setupCopy();
   setupChat();
   setupContact();

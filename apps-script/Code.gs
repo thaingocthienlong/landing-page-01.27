@@ -13,6 +13,7 @@ var SHEET_NAME = 'Đăng ký';
 // Extra recipients besides the account that owns this script.
 var NOTIFY_EMAILS = ['vanphong@vienphuongnam.com.vn'];
 var MIN_SECONDS_TO_FILL = 3;
+var EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 var HEADERS = [
   'Thời gian', 'Mã gói', 'Gói đăng ký quan tâm', 'Họ và chữ lót', 'Tên', 'Email', 'Số điện thoại',
@@ -44,8 +45,8 @@ function doPost(e) {
   }
   // Chat waits seconds on the model, so it must not hold the registration lock (Chat.gs).
   if (data.action === 'chat') return handleChat_(data);
-  // The short consult form for the ads has its own tab and lock (Leads.gs).
-  if (data.form_type === 'tu_van') return handleConsult_(data);
+  // The short forms (the assistant's phone card, the page's quick registration) have their own tab and lock (Leads.gs).
+  if (data.form_type === 'tu_van' || data.form_type === 'dang_ky_nhanh') return handleConsult_(data);
   // Every other action is the bot's read-only API (BotApi.gs); it skips the lock, and registration payloads carry no action.
   if (data.action) return handleBotApi_(data);
 
@@ -60,7 +61,7 @@ function doPost(e) {
       if (!clean_(data[required[i]])) return json_({ ok: false, error: 'missing-' + required[i] });
     }
     if (data.agreement !== true) return json_({ ok: false, error: 'no-consent' });
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(data.emailcontact))) return json_({ ok: false, error: 'bad-email' });
+    if (!EMAIL_RE.test(String(data.emailcontact))) return json_({ ok: false, error: 'bad-email' });
 
     var cache = CacheService.getScriptCache();
     var key = 'r_' + Utilities.base64EncodeWebSafe(

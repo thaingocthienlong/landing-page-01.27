@@ -96,7 +96,8 @@ function fillLeadTabs_(isConsult, data, when) {
     code: 'DK-' + Utilities.formatDate(when, LEAD_TZ, 'yyMMdd-HHmmss'),
     // The form's "Hình thức học" when it is one of the dropdown values; anything else is left out.
     format: FORMATS.indexOf(clean_(data.hinh_thuc_hoc)) >= 0 ? clean_(data.hinh_thuc_hoc) : '',
-    chat: leadChatNote_(isConsult, data)
+    // The "Ghi chú": a quick registration's email (this tab has no email column), then the assistant's part.
+    chat: [data.form_type === 'dang_ky_nhanh' ? 'Đăng ký nhanh, email: ' + clean_(data.emailcontact) : '', leadChatNote_(isConsult, data)].filter(Boolean).join('. ')
   };
   lead.key = normalizePhone_(lead.phone);
   var track = staffSheet_(book, TRACK_SHEET_ID, TRACK_SHEET);
