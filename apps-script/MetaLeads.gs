@@ -100,7 +100,8 @@ function runMetaSync_(firstRun) {
         outcome = 'Thêm dòng ' + at;
         result.added++;
       }
-      log.appendRow([lead.id, lead.when ? metaStamp_(lead.when) : '', lead.name, lead.phone, lead.form || lead.tab, outcome, metaStamp_(new Date())]);
+      // appendRow parses its cells: the leading "'" keeps ids and phones as text (0389... must not lose its 0).
+      log.appendRow(["'" + lead.id, lead.when ? metaStamp_(lead.when) : '', lead.name, "'" + lead.phone, lead.form || lead.tab, outcome, metaStamp_(new Date())]);
     });
     return result;
   } finally {

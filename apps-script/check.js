@@ -85,7 +85,12 @@ function fakeSheet(name) {
     deleteColumns(from, count) { gridCols = sheet.getMaxColumns() - count; return sheet; },
     getRange: range,
     getDataRange: () => range(1, 1, Math.max(1, lastRow()), Math.max(1, lastCol())),
-    appendRow(values) { data[lastRow()] = values.slice(); return sheet; },
+    // Like Sheets: a leading "'" keeps a cell as text and is not stored; plain digits become a number.
+    // shortcut: only digits are parsed, not dates or decimals; extend if a test appends those.
+    appendRow(values) {
+      data[lastRow()] = values.map((v) => (typeof v !== 'string' ? v : v[0] === "'" ? v.slice(1) : /^\d+$/.test(v) ? Number(v) : v));
+      return sheet;
+    },
     clearContents() { data.length = 0; return sheet; },
     protect() {
       const p = { warningOnly: false, setWarningOnly(on) { p.warningOnly = on; return p; } };
