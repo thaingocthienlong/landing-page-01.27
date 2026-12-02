@@ -28,7 +28,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" />
     <link rel="preload" href="./fonts/source-serif-4-hero-italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./fonts/source-serif-4-hero-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./styles.css?v=20261202-send-dialog" />
+    <link rel="stylesheet" href="./styles.css?v=20261202-quick-form" />
     <script>document.documentElement.classList.add("js");</script>
     <script type="application/ld+json">
 {
@@ -335,7 +335,44 @@
             <p id="registration-note">Vui lòng kiểm tra thông tin trước khi gửi.</p>
           </div>
 
-          <div class="registration-grid">
+          <div class="tabs tabs-reg" role="tablist" aria-label="Cách đăng ký">
+            <button type="button" role="tab" id="reg-tab-quick" aria-controls="reg-panel-quick" aria-selected="true" class="tab is-active" data-reg-tab tabindex="0"><span>Đăng ký nhanh</span><strong>Họ tên, email, số điện thoại</strong></button>
+            <button type="button" role="tab" id="reg-tab-full" aria-controls="reg-panel-full" aria-selected="false" class="tab" data-reg-tab tabindex="-1"><span>Đăng ký đầy đủ</span><strong>Chọn gói, phiếu 3 bước</strong></button>
+          </div>
+
+          <div class="registration-grid" id="reg-panel-quick" role="tabpanel" aria-labelledby="reg-tab-quick">
+            <aside class="reg-aside" aria-label="Đăng ký nhanh">
+              <h3>Đăng ký nhanh</h3>
+              <p class="reg-aside-text">Để lại họ tên, email và số điện thoại. Viện Phương Nam (Ms. Vy/Ms. Thảo) sẽ liên hệ anh/chị qua Zalo/điện thoại để tư vấn gói, hình thức học và hướng dẫn hoàn tất đăng ký.</p>
+              <div class="reg-aside-foot">
+                <p><span>Hạn chót đăng ký</span><strong>28/12/2026</strong></p>
+                <a href="tel:0912114511"><svg class="i" aria-hidden="true"><use href="#i-phone" /></svg> Gọi Hotline</a>
+              </div>
+            </aside>
+
+            <form id="quick-form" class="reg-form" data-form-type="dang_ky_nhanh" data-endpoint="https://script.google.com/macros/s/AKfycbxRin0oSmu7fJkn72dHSI9_Dee8zJvNcraqm9M-SekGBjNpNKxHgPtz-JqHpXvlEmF7-w/exec" novalidate aria-describedby="registration-note">
+              <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+              <fieldset class="step" data-step="1">
+                <legend>Thông tin liên hệ</legend>
+                <div class="form-grid">
+                  <div class="field field-wide"><label for="quick-name">Họ và tên <span class="req" aria-hidden="true">*</span></label><input id="quick-name" name="ho_ten" type="text" autocomplete="name" maxlength="120" placeholder="Ví dụ: Nguyễn Văn An" required /></div>
+                  <div class="field field-wide"><label for="quick-email">Email <span class="req" aria-hidden="true">*</span></label><input id="quick-email" name="emailcontact" type="email" autocomplete="email" maxlength="255" required /></div>
+                  <div class="field field-wide"><label for="quick-phone">Số điện thoại <span class="req" aria-hidden="true">*</span></label><input id="quick-phone" name="phoneregister" type="tel" inputmode="tel" autocomplete="tel" pattern="(?:[0-9][\s\-]*){9,11}" maxlength="20" required /></div>
+                  <label class="consent-row field-wide" for="quick-agreement"><input id="quick-agreement" name="agreement" type="checkbox" required /><span>Tôi đã đọc và đồng ý với <a href="https://vienphuongnam.com.vn/chinh-sach-bao-mat.php" target="_blank" rel="noreferrer">Chính sách bảo mật thông tin</a> của Viện Phương Nam. <span class="req" aria-hidden="true">*</span></span></label>
+                </div>
+              </fieldset>
+
+              <p id="quick-error" class="feedback feedback-error" role="alert" aria-live="assertive" hidden></p>
+              <div id="quick-status" class="feedback feedback-status" role="status" aria-live="polite" tabindex="-1" hidden></div>
+
+              <div class="form-actions">
+                <button class="button button-primary" type="submit" data-step-submit>Gửi đăng ký <svg class="i" aria-hidden="true"><use href="#i-arrow" /></svg></button>
+                <a class="form-call" href="tel:0912114511">Gọi Hotline</a>
+              </div>
+            </form>
+          </div>
+
+          <div class="registration-grid" id="reg-panel-full" role="tabpanel" aria-labelledby="reg-tab-full" hidden>
             <aside class="reg-aside" aria-label="Quy trình đăng ký">
               <h3>Phiếu đăng ký</h3>
               <ol class="stepper" data-stepper>
@@ -1279,6 +1316,6 @@
       </div>
     </dialog>
 
-    <script src="./app.js?v=20261202-send-dialog" defer></script>
+    <script src="./app.js?v=20261202-quick-form" defer></script>
   </body>
 </html>

@@ -306,6 +306,10 @@ html.has-video-open main, html.has-video-open .hero-video { z-index: 200; }
 .reg-aside-foot p span { white-space: nowrap; }
 .reg-aside-foot strong { font: 700 1.25rem var(--serif); color: #fff; font-variant-numeric: tabular-nums; }
 .reg-aside-foot a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-weight: 600; color: #fff; }
+.reg-aside-text { padding-bottom: 8px; line-height: 1.6; }
+/* Two ways to register: the quick form first, the full three-step form in the second tab. */
+.tabs-reg { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: clamp(28px, 4vw, 44px); }
+.tabs-reg ~ .registration-grid { margin-top: clamp(20px, 3vw, 32px); }
 
 .reg-form { background: #fff; border: 1px solid var(--hair); padding: clamp(22px, 3.2vw, 44px); }
 .step-count { font-size: 0.9375rem; font-weight: 600; color: var(--ink-3); font-variant-numeric: tabular-nums; }
@@ -667,7 +671,7 @@ html:not(.js) [data-step-next], html:not(.js) [data-step-prev], html:not(.js) .s
   .split > .section-head, .reg-aside { position: static; }
   .outline-panel { grid-template-columns: minmax(0, 1fr); }
   .reg-aside { order: 2; padding: 20px 22px; }
-  .reg-aside h3, .stepper { display: none; }
+  .reg-aside h3, .reg-aside-text, .stepper { display: none; }
   .reg-aside-foot { margin: 0; padding: 0; border: 0; }
   .footer-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .mobile-bar { position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 2fr 1fr; gap: 8px; padding: 10px var(--gut) calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--hair); }
@@ -696,6 +700,11 @@ html:not(.js) [data-step-next], html:not(.js) [data-step-prev], html:not(.js) .s
   .tab, .tab + .tab { padding: 14px 0; border-bottom: 1px solid var(--hair); box-shadow: inset 4px 0 0 transparent; padding-left: 14px; }
   .tab.is-active { box-shadow: inset 4px 0 0 var(--cobalt-deep); background: var(--cobalt); }
   .tabs { border-top: 2px solid var(--ink); }
+  /* Two short tabs stay side by side, so the form starts right under them. */
+  .tabs-reg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tabs-reg .tab { padding: 12px 10px 14px 14px; }
+  .tabs-reg .tab span { font-size: 1rem; }
+  .tabs-reg .tab strong { font-size: 0.875rem; line-height: 1.35; }
   .form-grid, .radio-grid, .choice-grid { grid-template-columns: minmax(0, 1fr); }
     .form-call { margin-left: 0; }
   .abstract { grid-template-columns: minmax(0, 1fr); }

@@ -1030,6 +1030,31 @@ assert.deepStrictEqual(post(FORM), { ok: true, duplicate: true });
   assert.deepStrictEqual([reg['Loại form'], reg['Họ và tên'], reg['Số điện thoại'], reg['Hướng quan tâm'], reg.utm_content],
     ['Đăng ký', 'Nguyễn Văn An', '0909123456', 'Gói 1', 'k201']);
   assert.strictEqual(sheets['Đăng ký'].data.length, 2);
+
+  // The page's quick registration: the consult path plus an email, kept in its own column and in the staff mail.
+  reset();
+  const QUICK = { form_type: 'dang_ky_nhanh', ho_ten: 'TEST QA', emailcontact: 'qa@example.com', so_dien_thoai: '0909 222 333',
+    huong_quan_tam: 'Chưa rõ, cần tư vấn', hinh_thuc_hoc: 'Chưa quyết định', agreement: true, page: 'https://vienphuongnam.com.vn/phan-tich-du-lieu-voi-r/', elapsed: 8, ...UTM };
+  assert.deepStrictEqual(post({ ...QUICK, emailcontact: '' }), { ok: false, error: 'missing-emailcontact' });
+  assert.deepStrictEqual(post({ ...QUICK, emailcontact: 'qa@' }), { ok: false, error: 'bad-email' });
+  assert.deepStrictEqual(post(QUICK), { ok: true });
+  assert.deepStrictEqual(post(QUICK), { ok: true, duplicate: true });
+  const quickTab = sheets['Lead web'].data;
+  const quick = Object.fromEntries(ctx.LEAD_HEADERS.map((h, i) => [h, quickTab[1][i]]));
+  assert.deepStrictEqual([quickTab.length, quick['Loại form'], quick['Họ và tên'], quick['Hướng quan tâm'], quick['Trạng thái']],
+    [2, 'Đăng ký nhanh', 'TEST QA', 'Chưa rõ, cần tư vấn', 'Mới']);
+  const emailCol = quickTab[0].indexOf('Email');
+  assert.ok(emailCol >= ctx.LEAD_HEADERS.length, 'the email gets its own column after the fixed ones');
+  assert.strictEqual(quickTab[1][emailCol], 'qa@example.com');
+  assert.ok(!sheets['Đăng ký'], 'a quick registration never writes the registration tab');
+  assert.strictEqual(mail.calls.length, 1);
+  assert.match(mail.calls[0].subject, /^Đăng ký nhanh: TEST QA – 0909 222 333 \(k201\)$/);
+  assert.match(mail.calls[0].htmlBody, /<th[^>]*>Email<\/th><td[^>]*>qa@example\.com</);
+  // A number left through the assistant's card a moment before is not a repeat: the quick form brings the email.
+  assert.deepStrictEqual(post({ ...QUICK, form_type: 'tu_van', so_dien_thoai: '0909 444 555' }), { ok: true });
+  assert.deepStrictEqual(post({ ...QUICK, so_dien_thoai: '0909 444 555' }), { ok: true });
+  assert.strictEqual(sheets['Lead web'].data[2][emailCol] ?? '', '', 'the card lead has no email');
+  assert.strictEqual(sheets['Lead web'].data[3][emailCol], 'qa@example.com');
 }
 
 // LeadTabs.gs: the staff tabs "Theo dõi lead" and "Học viên - Học phí" get the input columns only.
@@ -1091,6 +1116,12 @@ assert.deepStrictEqual(post(FORM), { ok: true, duplicate: true });
     'Chờ kiểm', 'Mới', 'FALSE', '', '', '=Q', '', '', '=T']);
   assert.match(row(TRACK, 3)[0], /^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}:\d{2}$/);
   assert.strictEqual(row(FEES, 2)[0], '', 'a consult lead adds no fee row');
+
+  // A quick registration is a consult lead whose note carries the email (the tab has no email column).
+  assert.deepStrictEqual(post({ ...LEAD, form_type: 'dang_ky_nhanh', so_dien_thoai: '0977 000 111', emailcontact: 'qa@example.com' }), { ok: true });
+  assert.deepStrictEqual([row(TRACK, 4)[1], row(TRACK, 4)[5], row(TRACK, 4)[12], row(TRACK, 4)[18]],
+    ['TEST QA', 'Web - form tư vấn', 'Mới', 'Đăng ký nhanh, email: qa@example.com']);
+  row(TRACK, 4).splice(0, 3, '', '', ''); // free the row again for the checks below
 
   // The same number registers later: no second lead row, a note, Đã đăng ký, the package, and one fee row.
   cache.clear();
