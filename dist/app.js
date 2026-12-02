@@ -1241,9 +1241,10 @@
       };
     };
 
-    const showMessage = (text) => {
+    const showMessage = (text, ok = false) => {
       const paragraph = document.createElement("p");
       paragraph.textContent = text;
+      status.classList.toggle("is-ok", ok);
       status.replaceChildren(paragraph);
       status.hidden = false;
       status.focus({ preventScroll: true });
@@ -1263,7 +1264,7 @@
         syncSourceOther();
         show(0);
         // Same promise as the confirmation email (receiptHtml_ in apps-script/Code.gs).
-        showMessage("Đã gửi đăng ký thành công. Viện Phương Nam (Ms. Vy/Ms. Thảo) sẽ liên hệ anh/chị qua Zalo/điện thoại để tư vấn các thông tin về khóa học và hướng dẫn các bước tiếp theo.");
+        showMessage("Đã gửi đăng ký thành công. Viện Phương Nam (Ms. Vy/Ms. Thảo) sẽ liên hệ anh/chị qua Zalo/điện thoại để tư vấn các thông tin về khóa học và hướng dẫn các bước tiếp theo.", true);
       } catch {
         error.textContent = "Chưa gửi được thông tin đăng ký. Dữ liệu bạn đã nhập vẫn được giữ lại; vui lòng thử lại hoặc gọi (028) 2242 6789 / 0949 761 636.";
         error.hidden = false;

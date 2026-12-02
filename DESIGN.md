@@ -118,7 +118,8 @@ Blue-black ink on white paper, one saturated cobalt, one signal red.
 - **Deep Cobalt** (#072c6b): hover for cobalt buttons; text on light-on-cobalt buttons.
 
 ### Secondary
-- **Signal Red** (#c4231a): the deadline value in the abstract list and the required-field mark and the invalid-field border. Nothing else.
+- **Signal Red** (#c4231a): the deadline value in the abstract list and the required-field mark and the invalid-field border, and the white-X disc on the form's error notice. Nothing else.
+- **Success Green** (#1e7a3c) on **Success Wash** (#eef7f0): the sent-registration notice only (border, wash, white-tick disc). Added 02/12/2026 at the owner's request.
 
 ### Neutral
 - **Paper** (#ffffff): page ground, header, inputs, sheets.
@@ -193,7 +194,7 @@ Square. Radius is 2px on buttons, inputs and toggle; 50% only on step-number dis
 - Three Figure tabs under a 2px ink rule; active tab is cobalt with a 5px inset underline. Roving tabindex with arrow, Home and End keys; panel swap is a 0.38s fade-rise.
 
 ### Registration form
-- Three steps (package and contact, personal details, background and consent), a cobalt stepper aside with numbered discs, step counter. Validation is local only; the form checks and reports fields and never claims a successful submission, routing the learner to a real phone link.
+- Three steps (package and contact, personal details, background and consent), a cobalt stepper aside with numbered discs, step counter. Each step is checked locally before the next; the last step posts to the Apps Script endpoint. Notices open with a 24px disc: a red disc with a white X on the error notice (a field to fix, or a send that failed), a green disc with a white tick on the green-washed notice after a successful send.
 
 ### Navigation
 - White sticky header, serif wordmark, sans links with a growing 2px cobalt underline, cobalt CTA. Below 900px a 48px toggle opens a stacked list and a fixed bottom bar offers Call and register.
