@@ -28,7 +28,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" />
     <link rel="preload" href="./fonts/source-serif-4-hero-italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./fonts/source-serif-4-hero-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./styles.css?v=20261202-feedback-icons" />
+    <link rel="stylesheet" href="./styles.css?v=20261202-send-dialog" />
     <script>document.documentElement.classList.add("js");</script>
     <script type="application/ld+json">
 {
@@ -1266,6 +1266,19 @@
       <a class="button button-quiet" href="tel:0912114511"><svg class="i" aria-hidden="true"><use href="#i-phone" /></svg> Gọi Hotline</a>
     </div>
 
-    <script src="./app.js?v=20261202-feedback-icons" defer></script>
+    <dialog id="send-dialog" class="send-dialog" data-state="sending" tabindex="-1" aria-labelledby="send-dialog-title" aria-describedby="send-dialog-text">
+      <div class="send-body" aria-live="polite">
+        <div class="send-mark" aria-hidden="true"></div>
+        <h2 id="send-dialog-title">Đang gửi đăng ký</h2>
+        <p id="send-dialog-text">Vui lòng chờ trong giây lát và không đóng trang.</p>
+        <p class="send-contact"><a href="tel:02822426789">Văn phòng: (028)&nbsp;2242&nbsp;6789</a><a href="tel:0949761636">Ms. Vy: 0949&nbsp;761&nbsp;636</a></p>
+        <div class="send-actions">
+          <button class="button button-primary" type="button" data-send-retry hidden>Gửi lại</button>
+          <button class="button button-quiet" type="button" data-send-close hidden>Đóng</button>
+        </div>
+      </div>
+    </dialog>
+
+    <script src="./app.js?v=20261202-send-dialog" defer></script>
   </body>
 </html>

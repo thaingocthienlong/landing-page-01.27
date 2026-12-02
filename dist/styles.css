@@ -12,7 +12,9 @@
   --cobalt-tint: #cfe0ff;
   --signal: #c4231a;
   --ok: #1e7a3c;
-  --ok-wash: #eef7f0;
+  /* Outcome discs: the SVG carries its own colours so forced-colors mode keeps them. */
+  --mark-ok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%231e7a3c'/%3E%3Cpath d='m7 12.5 3.2 3.2L17 8.8' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --mark-fail: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23c4231a'/%3E%3Cpath d='m8 8 8 8m0-8-8 8' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
   --serif: "Source Serif 4", "Serif Fallback Georgia", "Serif Fallback Noto", Georgia, Cambria, "Times New Roman", serif;
   --sans: "Source Sans 3", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
   --shell: 1240px;
@@ -350,11 +352,26 @@ input[type="radio"], input[type="checkbox"] { width: 20px; height: 20px; margin:
 .feedback-error { border-color: var(--signal); background: #fff4f3; color: #8f1b14; }
 .feedback-status { border-color: var(--cobalt); background: var(--cobalt-wash); color: var(--ink); }
 .feedback-status a { color: var(--cobalt-deep); font-weight: 600; }
-.feedback-status.is-ok { border-color: var(--ok); background: var(--ok-wash); }
-/* Outcome disc (red X, green tick) so the result reads before the sentence; the SVG carries its own colours so forced-colors mode keeps it. */
-.feedback-error::before, .feedback-status.is-ok::before { content: ""; flex: none; width: 1.5rem; height: 1.5rem; }
-.feedback-error::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23c4231a'/%3E%3Cpath d='m8 8 8 8m0-8-8 8' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
-.feedback-status.is-ok::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%231e7a3c'/%3E%3Cpath d='m7 12.5 3.2 3.2L17 8.8' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.feedback-error::before { content: ""; flex: none; width: 1.5rem; height: 1.5rem; background: var(--mark-fail) center / contain no-repeat; }
+
+/* Send dialog: holds the page while the registration is on its way, then reports the result in the same box. */
+html:has(.send-dialog[open]) { overflow: hidden; }
+.send-dialog { width: min(440px, 100vw - 32px); max-width: none; padding: 0; border: 1px solid var(--ink); border-top: 4px solid var(--cobalt); background: #fff; color: var(--ink); }
+.send-dialog[data-state="ok"] { border-top-color: var(--ok); }
+.send-dialog[data-state="fail"] { border-top-color: var(--signal); }
+.send-dialog[open] { animation: swap 0.28s var(--ease) both; }
+.send-dialog::backdrop { background: rgb(13 27 42 / 0.6); }
+.send-body { display: grid; justify-items: center; gap: 12px; padding: 32px 28px 28px; text-align: center; }
+.send-dialog h2 { font-size: 1.5rem; line-height: 1.3; }
+.send-dialog p { margin: 0; color: var(--ink-2); line-height: 1.6; }
+.send-mark { width: 56px; height: 56px; margin-bottom: 4px; border: 4px solid var(--cobalt-tint); border-top-color: var(--cobalt); border-radius: 50%; animation: send-spin 0.8s linear infinite; }
+.send-dialog:not([data-state="sending"]) .send-mark { border: 0; background: var(--mark-ok) center / contain no-repeat; animation: mark-in 0.32s var(--ease) both; }
+.send-dialog[data-state="fail"] .send-mark { background-image: var(--mark-fail); }
+@keyframes mark-in { from { opacity: 0; transform: scale(0.6); } }
+.send-contact { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 20px; }
+.send-contact a { display: inline-flex; align-items: center; min-height: 44px; color: var(--cobalt); font-weight: 600; }
+.send-dialog:not([data-state="fail"]) .send-contact, .send-dialog[data-state="sending"] .send-actions { display: none; }
+.send-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }
 .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--hair); }
 .form-actions .step-count { width: 100%; margin-bottom: 2px; }
 .form-call { margin-left: auto; font-weight: 600; color: var(--ink); }

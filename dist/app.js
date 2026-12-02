@@ -1091,7 +1091,8 @@
     const form = document.querySelector("#consultation-form");
     const error = document.querySelector("#consultation-error");
     const status = document.querySelector("#consultation-status");
-    if (!form || !error || !status) return;
+    const dialog = document.querySelector("#send-dialog");
+    if (!form || !error || !status || !dialog) return;
 
     const steps = [...form.querySelectorAll(".step")];
     const stepperItems = [...document.querySelectorAll("[data-stepper-item]")];
@@ -1241,18 +1242,51 @@
       };
     };
 
-    const showMessage = (text, ok = false) => {
+    const showMessage = (text) => {
       const paragraph = document.createElement("p");
       paragraph.textContent = text;
-      status.classList.toggle("is-ok", ok);
       status.replaceChildren(paragraph);
       status.hidden = false;
       status.focus({ preventScroll: true });
     };
 
+    // Sending opens a modal the learner cannot dismiss; the same modal then reports the result.
+    const dialogTitle = dialog.querySelector("#send-dialog-title");
+    const dialogText = dialog.querySelector("#send-dialog-text");
+    const retryButton = dialog.querySelector("[data-send-retry]");
+    const closeButton = dialog.querySelector("[data-send-close]");
+    const DIALOG = {
+      sending: ["Đang gửi đăng ký", "Vui lòng chờ trong giây lát và không đóng trang."],
+      // Same promise as the confirmation email (receiptHtml_ in apps-script/Code.gs).
+      ok: ["Đã gửi đăng ký thành công", "Viện Phương Nam (Ms. Vy/Ms. Thảo) sẽ liên hệ anh/chị qua Zalo/điện thoại để tư vấn các thông tin về khóa học và hướng dẫn các bước tiếp theo."],
+      fail: ["Chưa gửi được đăng ký", "Thông tin anh/chị đã nhập vẫn được giữ lại. Vui lòng bấm “Gửi lại”, hoặc gọi Viện để đăng ký qua điện thoại:"],
+    };
+    const setDialog = (state) => {
+      dialog.dataset.state = state;
+      [dialogTitle.textContent, dialogText.textContent] = DIALOG[state];
+      retryButton.hidden = state !== "fail";
+      closeButton.hidden = state === "sending";
+      if (!dialog.open) dialog.showModal();
+      ({ sending: dialog, ok: closeButton, fail: retryButton })[state].focus();
+    };
+    dialog.addEventListener("cancel", (event) => {
+      if (dialog.dataset.state === "sending") event.preventDefault();
+    });
+    // The body fills the box, so a click whose target is the dialog itself landed on the dim backdrop.
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog && dialog.dataset.state !== "sending") dialog.close();
+    });
+    // After a success the form is back on step 1 with the submit button hidden, so focus goes to its first action.
+    dialog.addEventListener("close", () => {
+      (dialog.dataset.state === "ok" ? nextButton : submitButton).focus({ preventScroll: true });
+    });
+    closeButton.addEventListener("click", () => dialog.close());
+    retryButton.addEventListener("click", () => send());
+
     const send = async () => {
       setSending(submitButton, true);
       form.setAttribute("aria-busy", "true");
+      setDialog("sending");
       try {
         const payload = withAttribution("dang_ky", collect());
         const response = await fetch(form.dataset.endpoint.trim(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
@@ -1263,11 +1297,9 @@
         form.reset();
         syncSourceOther();
         show(0);
-        // Same promise as the confirmation email (receiptHtml_ in apps-script/Code.gs).
-        showMessage("Đã gửi đăng ký thành công. Viện Phương Nam (Ms. Vy/Ms. Thảo) sẽ liên hệ anh/chị qua Zalo/điện thoại để tư vấn các thông tin về khóa học và hướng dẫn các bước tiếp theo.", true);
+        setDialog("ok");
       } catch {
-        error.textContent = "Chưa gửi được thông tin đăng ký. Dữ liệu bạn đã nhập vẫn được giữ lại; vui lòng thử lại hoặc gọi (028) 2242 6789 / 0949 761 636.";
-        error.hidden = false;
+        setDialog("fail");
       } finally {
         setSending(submitButton, false);
         form.removeAttribute("aria-busy");
