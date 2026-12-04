@@ -101,9 +101,18 @@ function fillLeadTabs_(isConsult, data, when) {
   };
   lead.key = normalizePhone_(lead.phone);
   var track = staffSheet_(book, TRACK_SHEET_ID, TRACK_SHEET);
-  if (track) upsertTrackRow_(track, lead, data);
   var fees = staffSheet_(book, FEES_SHEET_ID, FEES_SHEET);
+  // A number's first registration gives the lead row the full name: it may hold a Facebook name.
+  // A later one with that number may be someone else (a spouse filled in for), so it renames nothing.
+  lead.rename = !isConsult && !!lead.pkg && !!fees && !feeHasPhone_(fees, lead.key);
+  if (track) upsertTrackRow_(track, lead, data);
   if (fees && !isConsult && lead.pkg) addFeeRow_(fees, lead, data);
+}
+
+function feeHasPhone_(fees, key) {
+  var rows = fees.getMaxRows() - 1;
+  if (!key || rows < 1) return false;
+  return fees.getRange(2, 2, rows, 1).getValues().some(function (r) { return normalizePhone_(r[0]) === key; });
 }
 
 // The tab with this id, else the one with the old name.
@@ -132,7 +141,11 @@ function upsertTrackRow_(track, lead, data) {
     if (normalizePhone_(cols[i][2]) !== lead.key) continue;
     var at = i + 2;
     var note = track.getRange(at, 19);
-    var line = lead.short + ': gửi thêm ' + (lead.isConsult ? 'form tư vấn' : 'form đăng ký ' + lead.pkg).trim() + (lead.chat ? '. ' + lead.chat : '');
+    var oldName = clean_(cols[i][1]);
+    var renamed = lead.rename && lead.name && oldName !== lead.name;
+    if (renamed) track.getRange(at, 2).setValue(textCell_(lead.name));
+    var line = lead.short + ': gửi thêm ' + (lead.isConsult ? 'form tư vấn' : 'form đăng ký ' + lead.pkg).trim() +
+      (renamed && oldName ? '. Tên trước khi đăng ký: ' + oldName : '') + (lead.chat ? '. ' + lead.chat : '');
     note.setValue(note.getValue() ? note.getValue() + '\n' + line : line);
     if (!lead.isConsult && track.getRange(at, 13).getValue() !== 'Đã thanh toán') track.getRange(at, 13).setValue('Đã đăng ký');
     if (lead.pkg && !track.getRange(at, 18).getValue()) track.getRange(at, 18).setValue(lead.pkg);
