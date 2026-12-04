@@ -1129,11 +1129,31 @@ assert.deepStrictEqual(post(FORM), { ok: true, duplicate: true });
   assert.match(row(TRACK, 3)[0], /^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}:\d{2}$/);
   assert.strictEqual(row(FEES, 2)[0], '', 'a consult lead adds no fee row');
 
-  // A quick registration is a consult lead whose note carries the email (the tab has no email column).
-  assert.deepStrictEqual(post({ ...LEAD, form_type: 'dang_ky_nhanh', so_dien_thoai: '0977 000 111', emailcontact: 'qa@example.com' }), { ok: true });
-  assert.deepStrictEqual([row(TRACK, 4)[1], row(TRACK, 4)[5], row(TRACK, 4)[12], row(TRACK, 4)[18]],
-    ['TEST QA', 'Web - form tư vấn', 'Mới', 'Đăng ký nhanh, email: qa@example.com']);
-  row(TRACK, 4).splice(0, 3, '', '', ''); // free the row again for the checks below
+  // A quick registration is a registration with no package: its lead row says Đã đăng ký and carries the email
+  // in the note (the tab has no email column), and the fee tab gets a row with a code and an empty "Gói".
+  assert.deepStrictEqual(post({ ...LEAD, form_type: 'dang_ky_nhanh', so_dien_thoai: '0977 000 111', emailcontact: 'qa@example.com', hinh_thuc_hoc: 'Chưa quyết định' }), { ok: true });
+  assert.deepStrictEqual([row(TRACK, 4)[1], row(TRACK, 4)[5], row(TRACK, 4)[12], row(TRACK, 4)[17], row(TRACK, 4)[18]],
+    ['TEST QA', 'Web - form đăng ký', 'Đã đăng ký', '', 'Đăng ký nhanh, email: qa@example.com']);
+  const quickFee = plain(row(FEES, 2));
+  assert.match(quickFee[0], /^DK-\d{6}-\d{6}$/);
+  assert.deepStrictEqual(quickFee.slice(1, 4), ['0977 000 111', 'TEST QA', '']);
+  assert.match(quickFee[14], /^Tự thêm từ form đăng ký nhanh \d{2}\/\d{2} \d{2}:\d{2}$/);
+  assert.strictEqual(quickFee[21], 'Chưa quyết định');
+  // The same number sends the quick form again: no second fee row.
+  cache.clear();
+  assert.deepStrictEqual(post({ ...LEAD, form_type: 'dang_ky_nhanh', so_dien_thoai: '0977000111', emailcontact: 'qa@example.com', huong_quan_tam: 'Cả 3 khóa' }), { ok: true });
+  assert.strictEqual(row(FEES, 3)[0], '', 'one fee row per number for quick registrations');
+  assert.match(row(TRACK, 4)[18].split('\n')[1], /^\d{2}\/\d{2} \d{2}:\d{2}: gửi thêm form đăng ký nhanh\. Đăng ký nhanh, email: qa@example\.com$/);
+  // Then the full form with a package: it fills the waiting row (same code) instead of adding one, with the form's name.
+  cache.clear();
+  assert.deepStrictEqual(post({ ...FORM, phoneregister: '0977000111', package_id: 'Gói 2', form_type: 'dang_ky' }), { ok: true });
+  assert.strictEqual(row(FEES, 3)[0], '', 'the quick row is filled, not duplicated');
+  assert.deepStrictEqual(plain(row(FEES, 2)).slice(0, 4), [quickFee[0], '0977 000 111', 'Nguyễn Văn An', 'Gói 2']);
+  assert.match(row(FEES, 2)[14], /^Tự thêm từ form đăng ký nhanh \d{2}\/\d{2} \d{2}:\d{2}\. \d{2}\/\d{2} \d{2}:\d{2}: gửi thêm form đăng ký Gói 2$/);
+  assert.strictEqual(row(FEES, 2)[21], 'Chưa quyết định', 'a field the full form left empty keeps the quick answer');
+  assert.deepStrictEqual([row(TRACK, 4)[1], row(TRACK, 4)[17]], ['Nguyễn Văn An', 'Gói 2'], 'the full form renames the lead row and gives it the package');
+  row(TRACK, 4).splice(0, 3, '', '', ''); // free the rows again for the checks below
+  row(FEES, 2).splice(0, 4, '', '', '', '');
 
   // The same number registers later: no second lead row, a note, Đã đăng ký, the package, and one fee row.
   // Its first registration renames the lead row to the full name on the form and keeps the old name in the note.

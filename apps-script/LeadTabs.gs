@@ -86,8 +86,12 @@ function leadChatNote_(isConsult, data) {
 
 function fillLeadTabs_(isConsult, data, when) {
   var book = SpreadsheetApp.getActiveSpreadsheet();
+  var quick = data.form_type === 'dang_ky_nhanh';
   var lead = {
     isConsult: isConsult,
+    quick: quick,
+    // A quick registration is a registration with no package yet: staff add it after the call.
+    registers: !isConsult || quick,
     name: isConsult ? clean_(data.ho_ten) : (clean_(data.ho_lot) + ' ' + clean_(data.ten)).trim(),
     phone: clean_(isConsult ? data.so_dien_thoai : data.phoneregister),
     pkg: PACKAGES.indexOf(clean_(data.package_id)) >= 0 ? clean_(data.package_id) : '',
@@ -97,22 +101,27 @@ function fillLeadTabs_(isConsult, data, when) {
     // The form's "Hình thức học" when it is one of the dropdown values; anything else is left out.
     format: FORMATS.indexOf(clean_(data.hinh_thuc_hoc)) >= 0 ? clean_(data.hinh_thuc_hoc) : '',
     // The "Ghi chú": a quick registration's email (this tab has no email column), then the assistant's part.
-    chat: [data.form_type === 'dang_ky_nhanh' ? 'Đăng ký nhanh, email: ' + clean_(data.emailcontact) : '', leadChatNote_(isConsult, data)].filter(Boolean).join('. ')
+    chat: [quick ? 'Đăng ký nhanh, email: ' + clean_(data.emailcontact) : '', leadChatNote_(isConsult, data)].filter(Boolean).join('. ')
   };
   lead.key = normalizePhone_(lead.phone);
   var track = staffSheet_(book, TRACK_SHEET_ID, TRACK_SHEET);
   var fees = staffSheet_(book, FEES_SHEET_ID, FEES_SHEET);
   // A number's first registration gives the lead row the full name: it may hold a Facebook name.
-  // A later one with that number may be someone else (a spouse filled in for), so it renames nothing.
-  lead.rename = !isConsult && !!lead.pkg && !!fees && !feeHasPhone_(fees, lead.key);
+  // A later one with that number may be someone else (a spouse filled in for), so it renames nothing;
+  // the full form after a quick one still does, since the quick row has no package yet.
+  var pkgs = fees ? feePackages_(fees, lead.key) : null;
+  lead.rename = !!pkgs && (quick ? !pkgs.length : !isConsult && !!lead.pkg && !pkgs.some(Boolean));
   if (track) upsertTrackRow_(track, lead, data);
-  if (fees && !isConsult && lead.pkg) addFeeRow_(fees, lead, data);
+  if (fees && (quick || (!isConsult && lead.pkg))) addFeeRow_(fees, lead, data);
 }
 
-function feeHasPhone_(fees, key) {
+// The "Gói" of each fee row with this number ('' on a quick registration's row).
+function feePackages_(fees, key) {
   var rows = fees.getMaxRows() - 1;
-  if (!key || rows < 1) return false;
-  return fees.getRange(2, 2, rows, 1).getValues().some(function (r) { return normalizePhone_(r[0]) === key; });
+  if (!key || rows < 1) return [];
+  return fees.getRange(2, 2, rows, 3).getValues()
+    .filter(function (r) { return normalizePhone_(r[0]) === key; })
+    .map(function (r) { return clean_(r[2]); });
 }
 
 // The tab with this id, else the one with the old name.
@@ -144,10 +153,10 @@ function upsertTrackRow_(track, lead, data) {
     var oldName = clean_(cols[i][1]);
     var renamed = lead.rename && lead.name && oldName !== lead.name;
     if (renamed) track.getRange(at, 2).setValue(textCell_(lead.name));
-    var line = lead.short + ': gửi thêm ' + (lead.isConsult ? 'form tư vấn' : 'form đăng ký ' + lead.pkg).trim() +
+    var line = lead.short + ': gửi thêm ' + (lead.quick ? 'form đăng ký nhanh' : lead.isConsult ? 'form tư vấn' : 'form đăng ký ' + lead.pkg).trim() +
       (renamed && oldName ? '. Tên trước khi đăng ký: ' + oldName : '') + (lead.chat ? '. ' + lead.chat : '');
     note.setValue(note.getValue() ? note.getValue() + '\n' + line : line);
-    if (!lead.isConsult && track.getRange(at, 13).getValue() !== 'Đã thanh toán') track.getRange(at, 13).setValue('Đã đăng ký');
+    if (lead.registers && track.getRange(at, 13).getValue() !== 'Đã thanh toán') track.getRange(at, 13).setValue('Đã đăng ký');
     if (lead.pkg && !track.getRange(at, 18).getValue()) track.getRange(at, 18).setValue(lead.pkg);
     if (format && !track.getRange(at, 11).getValue()) track.getRange(at, 11).setValue(format);
     return;
@@ -158,20 +167,34 @@ function upsertTrackRow_(track, lead, data) {
   track.getRange(row, 3).setNumberFormat('@');
   track.getRange(row, 1, 1, 3).setValues([[lead.stamp, textCell_(lead.name), textCell_(lead.phone)]]);
   track.getRange(row, 6, 1, 8).setValues([[
-    leadChannel_(lead.isConsult), source, source.indexOf('Quảng cáo ') === 0 ? leadGroup_(data.utm_content) : '', textCell_(data.utm_content),
-    leadInterest_(lead.isConsult, data), format, 'Chờ kiểm', lead.isConsult ? 'Mới' : 'Đã đăng ký'
+    leadChannel_(!lead.registers), source, source.indexOf('Quảng cáo ') === 0 ? leadGroup_(data.utm_content) : '', textCell_(data.utm_content),
+    leadInterest_(lead.isConsult, data), format, 'Chờ kiểm', lead.registers ? 'Đã đăng ký' : 'Mới'
   ]]);
   if (lead.pkg) track.getRange(row, 18).setValue(lead.pkg);
   if (lead.chat) track.getRange(row, 19).setValue(textCell_(lead.chat));
 }
 
+// A registration gets one fee row per number and package. A quick registration gets a row with no
+// package unless the number has one already; the full form then fills that row instead of adding one.
 function addFeeRow_(fees, lead, data) {
   var rows = fees.getMaxRows() - 1;
   var cols = rows > 0 ? fees.getRange(2, 1, rows, 4).getValues() : [];
   var codes = {};
+  var waiting = 0;
   for (var i = 0; i < cols.length; i++) {
-    if (lead.key && normalizePhone_(cols[i][1]) === lead.key && cols[i][3] === lead.pkg) return;
     codes[cols[i][0]] = true;
+    if (!lead.key || normalizePhone_(cols[i][1]) !== lead.key) continue;
+    if (!lead.pkg || clean_(cols[i][3]) === lead.pkg) return;
+    if (!clean_(cols[i][3]) && !waiting) waiting = i + 2;
+  }
+  var head = fees.getRange(1, 1, 1, Math.max(1, fees.getLastColumn())).getValues()[0].map(function (h) { return String(h).trim(); });
+  if (waiting) {
+    fees.getRange(waiting, 3, 1, 2).setValues([[textCell_(lead.name), lead.pkg]]);
+    var note = fees.getRange(waiting, 15);
+    var line = lead.short + ': gửi thêm form đăng ký ' + lead.pkg;
+    note.setValue(note.getValue() ? note.getValue() + '. ' + line : line);
+    writeFeeDetails_(fees, waiting, head, lead, data, true);
+    return;
   }
   var code = lead.code;
   for (var n = 2; codes[code]; n++) code = lead.code + '-' + n;
@@ -179,16 +202,21 @@ function addFeeRow_(fees, lead, data) {
   // A to D and O here, "Hình thức" and the details below: the rest are formulas, checkboxes or for the accountant.
   fees.getRange(row, 2).setNumberFormat('@');
   fees.getRange(row, 1, 1, 4).setValues([[code, textCell_(lead.phone), textCell_(lead.name), lead.pkg]]);
-  fees.getRange(row, 15).setValue('Tự thêm từ form đăng ký ' + lead.short);
-  // "Hình thức" is found by its header, not by position: a tab that does not have the column yet gets nothing.
-  // Written even when empty: a row that freeRow_ copied from the last learner must not keep that learner's answer.
-  var head = fees.getRange(1, 1, 1, Math.max(1, fees.getLastColumn())).getValues()[0].map(function (h) { return String(h).trim(); });
+  fees.getRange(row, 15).setValue('Tự thêm từ form đăng ký ' + (lead.quick ? 'nhanh ' : '') + lead.short);
+  writeFeeDetails_(fees, row, head, lead, data);
+}
+
+// "Hình thức" and the learner's details (P to U) are found by their headers, not by position: a tab that does
+// not have a column yet gets nothing. Written even when empty: a row that freeRow_ copied from the last learner
+// must not keep that learner's answers; filling a quick row (keep) leaves what the form did not give.
+// Text format keeps "03/01/1998" a text, not a date.
+function writeFeeDetails_(fees, row, head, lead, data, keep) {
   var formatCol = head.indexOf('Hình thức') + 1;
-  if (formatCol) fees.getRange(row, formatCol).setValue(lead.format);
-  // The learner's details (P to U), by header and under the same two rules; text format keeps "03/01/1998" a text, not a date.
+  if (formatCol && (lead.format || !keep)) fees.getRange(row, formatCol).setValue(lead.format);
   FEE_DETAILS.forEach(function (pair) {
     var col = head.indexOf(pair[0]) + 1;
-    if (col) fees.getRange(row, col).setNumberFormat('@').setValue(textCell_(data[pair[1]]));
+    var value = textCell_(data[pair[1]]);
+    if (col && (value || !keep)) fees.getRange(row, col).setNumberFormat('@').setValue(value);
   });
 }
 
