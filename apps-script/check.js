@@ -1136,11 +1136,12 @@ assert.deepStrictEqual(post(FORM), { ok: true, duplicate: true });
   row(TRACK, 4).splice(0, 3, '', '', ''); // free the row again for the checks below
 
   // The same number registers later: no second lead row, a note, Đã đăng ký, the package, and one fee row.
+  // Its first registration renames the lead row to the full name on the form and keeps the old name in the note.
   cache.clear();
   assert.deepStrictEqual(post({ ...FORM, phoneregister: '84912114511', package_id: 'Gói 1', form_type: 'dang_ky', ...META }), { ok: true });
   assert.strictEqual(row(TRACK, 4)[0], '', 'no duplicate lead row');
-  assert.match(row(TRACK, 3)[18], /^\d{2}\/\d{2} \d{2}:\d{2}: gửi thêm form đăng ký Gói 1$/);
-  assert.deepStrictEqual([row(TRACK, 3)[12], row(TRACK, 3)[17]], ['Đã đăng ký', 'Gói 1']);
+  assert.match(row(TRACK, 3)[18], /^\d{2}\/\d{2} \d{2}:\d{2}: gửi thêm form đăng ký Gói 1\. Tên trước khi đăng ký: TEST QA$/);
+  assert.deepStrictEqual([row(TRACK, 3)[1], row(TRACK, 3)[12], row(TRACK, 3)[17]], ['Nguyễn Văn An', 'Đã đăng ký', 'Gói 1']);
   const fee = plain(row(FEES, 2));
   assert.match(fee[0], /^DK-\d{6}-\d{6}$/);
   assert.deepStrictEqual(fee.slice(1, 14), ['84912114511', 'Nguyễn Văn An', 'Gói 1', '', '', '=G', '=H', '=I', '', '', 'FALSE', '=M', '=N']);
@@ -1154,6 +1155,13 @@ assert.deepStrictEqual(post(FORM), { ok: true, duplicate: true });
   assert.strictEqual(row(FEES, 3)[0], '', 'same phone and package: no second fee row');
   assert.strictEqual(row(TRACK, 3)[12], 'Đã thanh toán');
   assert.strictEqual(row(TRACK, 3)[18].split('\n').length, 2);
+  // The number already has a fee row: a registration with another name (a spouse filled in for) renames nothing.
+  cache.clear();
+  assert.deepStrictEqual(post({ ...FORM, ho_lot: 'Trần Thị', ten: 'Bình', phoneregister: '0912114511', package_id: 'Gói 2', form_type: 'dang_ky' }), { ok: true });
+  assert.strictEqual(row(TRACK, 3)[1], 'Nguyễn Văn An');
+  assert.match(row(TRACK, 3)[18].split('\n')[2], /^\d{2}\/\d{2} \d{2}:\d{2}: gửi thêm form đăng ký Gói 2$/);
+  assert.deepStrictEqual([row(FEES, 3)[2], row(FEES, 3)[3]], ['Trần Thị Bình', 'Gói 2']);
+  row(FEES, 3).splice(0, 4, '', '', '', ''); // free the fee row again for the checks below
 
   // Someone new registers without UTM: source from "Biết đến qua", no group, interest from the package.
   cache.clear();
@@ -1289,7 +1297,7 @@ assert.deepStrictEqual(post(FORM), { ok: true, duplicate: true });
   cache.clear();
   assert.deepStrictEqual(post({ ...FORM, phoneregister: '0912114511', package_id: 'Gói 3', form_type: 'dang_ky', chat_session: CHAT.chat_session, chat_note: 'bỏ qua' }), { ok: true });
   assert.deepStrictEqual(plain(web.data[2]).slice(1, 2).concat(plain(web.data[2]).slice(width)), ['Đăng ký', CHAT.chat_session, 'bỏ qua']);
-  assert.match(row(TRACK, 2)[18], /\n\d{2}\/\d{2} \d{2}:\d{2}: gửi thêm form đăng ký Gói 3\. Đã trò chuyện với trợ lý AI$/);
+  assert.match(row(TRACK, 2)[18], /\n\d{2}\/\d{2} \d{2}:\d{2}: gửi thêm form đăng ký Gói 3\. Tên trước khi đăng ký: TEST QA\. Đã trò chuyện với trợ lý AI$/);
   cache.clear();
   assert.deepStrictEqual(post({ ...FORM, emailcontact: 'c@example.com', phoneregister: '0933222111', form_type: 'dang_ky', chat_session: 'm7q2x9b4-1a2b' }), { ok: true });
   assert.strictEqual(sheets[TRACK].data.find((r) => r[2] === '0933222111')[18], 'Đã trò chuyện với trợ lý AI');
