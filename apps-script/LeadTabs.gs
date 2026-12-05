@@ -33,6 +33,16 @@ function textCell_(value) {
   return /^[=+\-@]/.test(text) ? "'" + text : text;
 }
 
+// The name to keep when a form brings newName for a row that has oldName. A name typed again without
+// accents, in capitals or with other spacing is the same name: the spelling with more accents stays.
+function keptName_(oldName, newName) {
+  var bare = function (s) { return s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/\s+/g, ' ').trim(); };
+  var accents = function (s) { return (s.normalize('NFD').match(/[̀-ͯđĐ]/g) || []).length; };
+  if (!newName) return oldName;
+  if (bare(oldName) !== bare(newName)) return newName;
+  return accents(newName) > accents(oldName) ? newName : oldName;
+}
+
 // Same rule as the tabs' "SĐT chuẩn" formula.
 function normalizePhone_(value) {
   var digits = String(value === undefined || value === null ? '' : value).replace(/\D/g, '');
@@ -151,8 +161,11 @@ function upsertTrackRow_(track, lead, data) {
     var at = i + 2;
     var note = track.getRange(at, 19);
     var oldName = clean_(cols[i][1]);
-    var renamed = lead.rename && lead.name && oldName !== lead.name;
-    if (renamed) track.getRange(at, 2).setValue(textCell_(lead.name));
+    var name = keptName_(oldName, lead.name);
+    var renamed = lead.rename && name !== oldName;
+    if (renamed) track.getRange(at, 2).setValue(textCell_(name));
+    // The fee row gets the row's spelling when the form only dropped its accents.
+    if (name === oldName) lead.name = oldName;
     var line = lead.short + ': gửi thêm ' + (lead.quick ? 'form đăng ký nhanh' : lead.isConsult ? 'form tư vấn' : 'form đăng ký ' + lead.pkg).trim() +
       (renamed && oldName ? '. Tên trước khi đăng ký: ' + oldName : '') + (lead.chat ? '. ' + lead.chat : '');
     note.setValue(note.getValue() ? note.getValue() + '\n' + line : line);
@@ -189,7 +202,7 @@ function addFeeRow_(fees, lead, data) {
   }
   var head = fees.getRange(1, 1, 1, Math.max(1, fees.getLastColumn())).getValues()[0].map(function (h) { return String(h).trim(); });
   if (waiting) {
-    fees.getRange(waiting, 3, 1, 2).setValues([[textCell_(lead.name), lead.pkg]]);
+    fees.getRange(waiting, 3, 1, 2).setValues([[textCell_(keptName_(clean_(cols[waiting - 2][2]), lead.name)), lead.pkg]]);
     var note = fees.getRange(waiting, 15);
     var line = lead.short + ': gửi thêm form đăng ký ' + lead.pkg;
     note.setValue(note.getValue() ? note.getValue() + '. ' + line : line);

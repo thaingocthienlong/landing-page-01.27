@@ -1155,6 +1155,24 @@ assert.deepStrictEqual(post(FORM), { ok: true, duplicate: true });
   row(TRACK, 4).splice(0, 3, '', '', ''); // free the rows again for the checks below
   row(FEES, 2).splice(0, 4, '', '', '', '');
 
+  // The same name typed again without accents, in capitals or with other spacing is not a new name:
+  // the spelling with more accents stays on the lead row and goes to the fee row, with no "Tên trước" note.
+  cache.clear();
+  assert.deepStrictEqual(post({ ...LEAD, ho_ten: 'Nguyễn Văn An', so_dien_thoai: '0966 555 444' }), { ok: true });
+  cache.clear();
+  assert.deepStrictEqual(post({ ...LEAD, ho_ten: 'NGUYEN  VAN AN', form_type: 'dang_ky_nhanh', so_dien_thoai: '0966555444', emailcontact: 'qa@example.com' }), { ok: true });
+  assert.deepStrictEqual([row(TRACK, 4)[1], row(FEES, 2)[2]], ['Nguyễn Văn An', 'Nguyễn Văn An']);
+  assert.doesNotMatch(row(TRACK, 4)[18].split('\n').pop(), /Tên trước khi đăng ký/);
+  // The other way round, the accented spelling replaces the plain one on both rows.
+  row(TRACK, 4)[1] = 'nguyen van an';
+  row(FEES, 2)[2] = 'nguyen van an';
+  cache.clear();
+  assert.deepStrictEqual(post({ ...FORM, phoneregister: '0966555444', package_id: 'Gói 2', form_type: 'dang_ky' }), { ok: true });
+  assert.deepStrictEqual([row(TRACK, 4)[1], row(FEES, 2)[2], row(FEES, 2)[3]], ['Nguyễn Văn An', 'Nguyễn Văn An', 'Gói 2']);
+  assert.match(row(TRACK, 4)[18].split('\n').pop(), /: gửi thêm form đăng ký Gói 2\. Tên trước khi đăng ký: nguyen van an$/);
+  row(TRACK, 4).splice(0, 3, '', '', '');
+  row(FEES, 2).splice(0, 4, '', '', '', '');
+
   // The same number registers later: no second lead row, a note, Đã đăng ký, the package, and one fee row.
   // Its first registration renames the lead row to the full name on the form and keeps the old name in the note.
   cache.clear();
