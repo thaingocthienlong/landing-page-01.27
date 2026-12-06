@@ -105,6 +105,7 @@ Each provider reads a group of properties with its own prefix. A provider withou
 | `…EXTRA_BODY` | JSON merged into the top level of every request (host switches such as turning reasoning off). For Gemini, a `generationConfig` here replaces the default one entirely. For Claude, `{"output_config":{"effort":"medium"}}` lets it think longer than the default `low`, at some cost in speed. |
 | `…HEADERS` | JSON of extra HTTP headers (for example a tunnel's access token). |
 | `CHAT_MAX_PER_HOUR` | AI calls allowed per clock hour across all visitors, default `100`. `0` pauses the AI; the FAQ keeps answering. |
+| `MANAGE_SHEET_ID` | The id of DS CHÍNH, for the refresh after a fee-tab edit (see "Refreshing DS CHÍNH after a fee-tab edit"). Without it the edit trigger does nothing. |
 | `ASSISTANT_DATA_URL` | Optional. Where the update menu reads the data file; default `https://thaingocthienlong.github.io/landing-page-01.27/assistant-data.json`. |
 
 Recommended setup:
@@ -355,6 +356,17 @@ Setting it up:
 4. Run `setupMetaLeads` from the editor and accept the permissions. The log says how many leads it added and how many were already in the tab. It installs a trigger that runs `syncMetaLeads` every 10 minutes; running it again replaces the trigger. `stopMetaLeads` removes it.
 
 The trigger runs the project's current code, so no web app deployment is needed for this file. A failed run (Meta's file deleted or no longer shared with the owner) is emailed to the project owner by Apps Script. Delete a row of `Lead Meta form` to have that lead copied again on the next run.
+
+## Refreshing DS CHÍNH after a fee-tab edit
+
+The management file (DS CHÍNH) reads `A1:V601` of `2. Học viên - Học phí` through `IMPORTRANGE` in its hidden tab `Nguồn - Học viên`. Google reloads that every 30 to 60 minutes, so a name staff correct in the fee tab can take that long to reach `1. Học viên` and `4. Danh sách học viên`. `onFeeEdit` in `LeadTabs.gs` writes the same formula into `Nguồn - Học viên`!A1 again after every staff edit inside that range, which makes Google reload it within seconds. Rows the web form adds fire no edit trigger: they still wait for Google.
+
+Setting it up (once, as the Sheet's owner):
+
+1. Apps Script > Project Settings > Script properties: `MANAGE_SHEET_ID` = the id of DS CHÍNH (the part of its URL between `/d/` and `/edit`). It is a property, not code, because this repository is public.
+2. Run `installManageRefresh` from the editor. It refreshes DS CHÍNH once, so a wrong id or a renamed tab fails there with a message, then installs the edit trigger; running it again adds no second one.
+
+The trigger runs the project's current code, so no web app deployment is needed. A failed refresh is only logged (Executions): the edit itself always goes through.
 
 ## Sổ học viên
 
