@@ -233,6 +233,47 @@ function writeFeeDetails_(fees, row, head, lead, data, keep) {
   });
 }
 
+// The management file (DS CHÍNH) reads A1:V601 of the fee tab through IMPORTRANGE in its hidden tab
+// "Nguồn - Học viên", which Google reloads only every 30 to 60 minutes; writing the same formula again
+// reloads it at once. Its id is the script property MANAGE_SHEET_ID, not code: this repository is public.
+var MANAGE_SOURCE_TAB = 'Nguồn - Học viên';
+var MANAGE_IMPORT_ROWS = 601;
+var MANAGE_IMPORT_COLS = 22;
+
+function refreshManageFile_() {
+  var id = clean_(PropertiesService.getScriptProperties().getProperty('MANAGE_SHEET_ID'));
+  if (!id) throw new Error('Chưa đặt MANAGE_SHEET_ID (id file DS CHÍNH) trong Script properties.');
+  var tab = SpreadsheetApp.openById(id).getSheetByName(MANAGE_SOURCE_TAB);
+  if (!tab) throw new Error('Không thấy tab "' + MANAGE_SOURCE_TAB + '" trong file DS CHÍNH.');
+  var cell = tab.getRange(1, 1);
+  var formula = cell.getFormula();
+  if (!formula) throw new Error('Ô A1 của tab "' + MANAGE_SOURCE_TAB + '" không còn công thức IMPORTRANGE.');
+  cell.setFormula(formula);
+}
+
+// Installable edit trigger (installManageRefresh): staff edits inside the imported range reach DS CHÍNH in
+// seconds. Rows the web form writes fire no edit trigger and still wait for Google. Never throws at the editor.
+function onFeeEdit(e) {
+  try {
+    var range = e && e.range;
+    if (!range || range.getSheet().getSheetId() !== FEES_SHEET_ID) return;
+    if (range.getRow() > MANAGE_IMPORT_ROWS || range.getColumn() > MANAGE_IMPORT_COLS) return;
+    refreshManageFile_();
+  } catch (err) {
+    Logger.log('onFeeEdit: ' + err);
+  }
+}
+
+// Run once from the editor, as the Sheet's owner, after setting MANAGE_SHEET_ID. A wrong id or tab fails here, not silently later.
+function installManageRefresh() {
+  refreshManageFile_();
+  var have = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'onFeeEdit'; });
+  if (!have) ScriptApp.newTrigger('onFeeEdit').forSpreadsheet(SpreadsheetApp.getActiveSpreadsheet()).onEdit().create();
+  var text = have ? 'Làm mới DS CHÍNH đã bật từ trước.' : 'Đã bật: sửa tab Học viên - Học phí thì DS CHÍNH cập nhật trong vài giây.';
+  Logger.log(text);
+  return text;
+}
+
 // Run once from the editor, after the user agreed: copies the registrations made before this file existed.
 function backfillFromRegistrations() {
   var wanted = ['07/11/2026 11:20:44', '10/11/2026 08:39:05'];

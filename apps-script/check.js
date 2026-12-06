@@ -45,6 +45,9 @@ function fakeSheet(name) {
       getSheet: () => sheet,
       getValues: () => grid((r, c) => ((data[r - 1] || [])[c - 1] ?? '')),
       getValue: () => ((data[row - 1] || [])[col - 1] ?? ''),
+      // A formula is kept as its text, like the '=G' cells the staff tabs are filled with; writes are counted.
+      getFormula: () => { const v = (data[row - 1] || [])[col - 1]; return typeof v === 'string' && v[0] === '=' ? v : ''; },
+      setFormula(f) { sheet.formulaWrites = (sheet.formulaWrites || 0) + 1; each((r, c) => write(r, c, f)); return self; },
       setValues(values) {
         if (values.length !== rows || values.some((v) => v.length !== cols)) {
           throw new Error('setValues: range is ' + rows + 'x' + cols + ', data is ' + values.length + 'x' + (values[0] || []).length);
@@ -1541,6 +1544,51 @@ assert.deepStrictEqual(post(FORM), { ok: true, duplicate: true });
   assert.strictEqual(lock.held, 0, 'the lock is always released');
   ctx.stopMetaLeads();
   assert.strictEqual(triggers.length, 0);
+}
+
+// LeadTabs.gs: an edit in the fee tab's imported range writes DS CHÍNH's IMPORTRANGE formula again, so Google reloads it.
+{
+  reset();
+  const fees = fakeSheet('2. Học viên - Học phí');
+  fees.id = ctx.FEES_SHEET_ID;
+  const other = fakeSheet('1. Theo dõi lead');
+  other.id = ctx.TRACK_SHEET_ID;
+  const source = fakeSheet('Nguồn - Học viên');
+  delete sheets['Nguồn - Học viên'];
+  const FORMULA = '=LET(d;IMPORTRANGE("x";"A1:V601");d)';
+  source.data.push([FORMULA]);
+  otherBooks.MANAGE = { getSheetByName: (name) => (name === 'Nguồn - Học viên' ? source : null) };
+  const writes = () => source.formulaWrites || 0;
+
+  // No id yet: the install stops with a message and adds no trigger; the trigger itself never throws.
+  assert.throws(() => ctx.installManageRefresh(), /MANAGE_SHEET_ID/);
+  assert.strictEqual(triggers.length, 0);
+  ctx.onFeeEdit({ range: fees.getRange(2, 3) });
+  props.MANAGE_SHEET_ID = 'MANAGE';
+
+  ctx.installManageRefresh(); ctx.installManageRefresh();
+  assert.strictEqual(triggers.filter((t) => t.handler === 'onFeeEdit').length, 1);
+  assert.strictEqual(writes(), 2, 'install refreshes once, so a wrong id fails in the editor');
+
+  ctx.onFeeEdit({ range: fees.getRange(54, 3) });
+  ctx.onFeeEdit({ range: fees.getRange(2, 1, 3, 22) });
+  assert.strictEqual(writes(), 4);
+  assert.strictEqual(source.data[0][0], FORMULA, 'the same formula, unchanged');
+
+  // Outside the imported A1:V601, another tab, or no event: nothing.
+  ctx.onFeeEdit({ range: fees.getRange(602, 3) });
+  ctx.onFeeEdit({ range: fees.getRange(2, 23) });
+  ctx.onFeeEdit({ range: other.getRange(2, 2) });
+  ctx.onFeeEdit(undefined);
+  ctx.onFeeEdit({});
+  assert.strictEqual(writes(), 4);
+
+  // A1 lost its formula: the install says so and the trigger writes nothing over it.
+  source.data[0][0] = 'Mã đăng ký';
+  assert.throws(() => ctx.installManageRefresh(), /không còn công thức/);
+  ctx.onFeeEdit({ range: fees.getRange(2, 3) });
+  assert.strictEqual(source.data[0][0], 'Mã đăng ký');
+  delete otherBooks.MANAGE;
 }
 
 // The ledger setup adds Ledger.gs and LedgerMail.gs but not Leads.gs: its emails must build from Code.gs alone.
