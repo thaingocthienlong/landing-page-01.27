@@ -1381,7 +1381,7 @@
     });
     document.querySelectorAll("[data-pick-package]").forEach((link) => {
       link.addEventListener("click", () => {
-        // A chosen package belongs to the full form, which sits in the second registration tab.
+        // A chosen package belongs to the full form, the first (default) registration tab.
         document.querySelector("#reg-tab-full")?.click();
         const radio = [...document.querySelectorAll('input[name="goi_dang_ky"]')].find((input) => input.value === link.dataset.pickPackage);
         if (!radio) return;
