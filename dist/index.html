@@ -28,7 +28,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" />
     <link rel="preload" href="./fonts/source-serif-4-hero-italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./fonts/source-serif-4-hero-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./styles.css?v=20261202-quick-form" />
+    <link rel="stylesheet" href="./styles.css?v=20261207-name-hint" />
     <script>document.documentElement.classList.add("js");</script>
     <script type="application/ld+json">
 {
@@ -542,7 +542,7 @@
                   <div class="field field-wide"><label for="consultation-email">Email <span class="req" aria-hidden="true">*</span></label><input id="consultation-email" name="emailcontact" type="email" autocomplete="email" maxlength="255" required /></div>
                   <div class="field"><label for="consultation-holot">Họ và chữ lót <span class="req" aria-hidden="true">*</span></label><input id="consultation-holot" name="ho_lot" type="text" autocomplete="additional-name" maxlength="100" placeholder="Ví dụ: Nguyễn Văn" aria-describedby="name-hint" required /></div>
                   <div class="field"><label for="consultation-ten">Tên <span class="req" aria-hidden="true">*</span></label><input id="consultation-ten" name="ten" type="text" autocomplete="given-name" maxlength="50" placeholder="Ví dụ: An" aria-describedby="name-hint" required /></div>
-                  <p class="field-hint field-wide" id="name-hint">Họ và tên được ghi trên giấy chứng nhận, vui lòng điền chính xác.</p>
+                  <p class="field-hint field-wide is-alert" id="name-hint">Họ và tên được ghi trên giấy chứng nhận, vui lòng điền chính xác và đầy đủ dấu.</p>
                   <div class="field field-wide"><label for="consultation-phone">Số điện thoại <span class="req" aria-hidden="true">*</span></label><input id="consultation-phone" name="phoneregister" type="tel" inputmode="tel" autocomplete="tel" pattern="(?:[0-9][\s\-]*){9,11}" maxlength="20" required /></div>
                 </div>
               </fieldset>
