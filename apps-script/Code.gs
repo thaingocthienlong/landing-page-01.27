@@ -11,7 +11,7 @@
 
 var SHEET_NAME = 'Đăng ký';
 // Extra recipients besides the account that owns this script.
-var NOTIFY_EMAILS = ['vanphong@vienphuongnam.com.vn'];
+var NOTIFY_EMAILS = ['vanphong@vienphuongnam.com.vn', 'tuyensinh@vienphuongnam.com.vn'];
 var MIN_SECONDS_TO_FILL = 3;
 var EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 

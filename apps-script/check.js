@@ -524,7 +524,7 @@ assert.deepStrictEqual(post(FORM), { ok: true, duplicate: true });
   assert.strictEqual(old.getLastRow(), 2);
   assert.strictEqual(old.data[1].length, ctx.HEADERS.length, 'a full-width row even without ledger tabs');
   assert.deepStrictEqual(plain(old.data[1].slice(17, 20)), ['', '', 'facebook']);
-  assert.deepStrictEqual(mail.calls.map((m) => m.to), ['an@example.com', OWNER + ',vanphong@vienphuongnam.com.vn'],
+  assert.deepStrictEqual(mail.calls.map((m) => m.to), ['an@example.com', OWNER + ',vanphong@vienphuongnam.com.vn,tuyensinh@vienphuongnam.com.vn'],
     'unmigrated sheet: the learner gets the receipt without a code (Leads.gs), staff get their mail');
 
   reset();
@@ -545,12 +545,12 @@ assert.deepStrictEqual(post(FORM), { ok: true, duplicate: true });
 
   reset();
   ctx.setupLedger();
-  mail.failFor.add(OWNER + ',vanphong@vienphuongnam.com.vn');
+  mail.failFor.add(OWNER + ',vanphong@vienphuongnam.com.vn,tuyensinh@vienphuongnam.com.vn');
   assert.deepStrictEqual(post(FORM), { ok: true }, 'a failed staff mail does not fail the registration');
   assert.deepStrictEqual(post(FORM), { ok: true, duplicate: true });
   const journal = sheets['Nhật ký'].data.slice(1).map((x) => [x[2], x[3], x[4]]);
   assert.deepStrictEqual(journal.map((x) => x[1]), ['lỗi email', 'đăng ký', 'email xác nhận'], 'the registration is still journaled and the learner still gets the receipt');
-  assert.deepStrictEqual(journal[0], ['R27-001', 'lỗi email', 'thông báo Viện: Invalid email: ' + OWNER + ',vanphong@vienphuongnam.com.vn']);
+  assert.deepStrictEqual(journal[0], ['R27-001', 'lỗi email', 'thông báo Viện: Invalid email: ' + OWNER + ',vanphong@vienphuongnam.com.vn,tuyensinh@vienphuongnam.com.vn']);
   assert.ok(mail.calls.some((m) => m.to === 'an@example.com'));
 }
 
