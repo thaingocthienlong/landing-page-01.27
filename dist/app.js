@@ -26,12 +26,6 @@
     adsLeadConversion({ currency: "VND", value });
   };
 
-  // A quick registration has no package yet: it is a Lead and the Ads lead conversion, not a CompleteRegistration.
-  const trackQuickRegistration = () => {
-    track("generate_lead", { form_id: "quick-form" }, { name: "Lead" });
-    adsLeadConversion();
-  };
-
   /* ---------- ad attribution: the first UTM set seen in this tab session, sent with the registration form ---------- */
 
   const ATTRIBUTION_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid"];
@@ -1183,14 +1177,12 @@
     return run;
   })();
 
-  /* ---------- registration forms: the quick one (one step) and the full one (three steps), local validation ---------- */
+  /* ---------- registration form: three steps, local validation ---------- */
 
   const setupForm = (form) => {
     const error = form.querySelector(".feedback-error");
     const status = form.querySelector(".feedback-status");
     if (!error || !status || !sendWithDialog) return;
-    // The quick form is a lead an adviser calls back; the server files it like the assistant's phone card, with the email.
-    const quick = form.dataset.formType === "dang_ky_nhanh";
 
     const steps = [...form.querySelectorAll(".step")];
     const stepperItems = [...(form.closest(".registration-grid")?.querySelectorAll("[data-stepper-item]") || [])];
@@ -1331,12 +1323,6 @@
       const get = (name) => String(data.get(name) || "").trim();
       const page = window.location.href.split("#")[0];
       const elapsed = Math.round((Date.now() - openedAt) / 1000);
-      if (quick) {
-        return {
-          ho_ten: get("ho_ten"), emailcontact: get("emailcontact"), so_dien_thoai: get("phoneregister"), huong_quan_tam: "Chưa rõ, cần tư vấn", hinh_thuc_hoc: "Chưa quyết định",
-          agreement: form.agreement.checked, marketing: form.marketing?.checked === true, consent_version: CONSENT_VERSION, page, elapsed, website: get("website"),
-        };
-      }
       const choice = form.querySelector('input[name="goi_dang_ky"]:checked')?.closest(".choice");
       const packageLabel = choice ? `${choice.querySelector("strong").textContent.trim()} (${choice.querySelector("small").textContent.trim()})` : "";
       return {
@@ -1364,12 +1350,12 @@
         setSending(submitButton, true);
         form.setAttribute("aria-busy", "true");
         try {
-          const payload = withAttribution(quick ? "dang_ky_nhanh" : "dang_ky", collect());
+          const payload = withAttribution("dang_ky", collect());
           const response = await fetch(form.dataset.endpoint.trim(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
           const result = await response.json();
           if (!result.ok) throw new Error(result.error || "rejected");
           // A repeat within ten minutes is answered ok but was already counted.
-          if (!result.duplicate) (quick ? trackQuickRegistration : trackRegistration)(payload);
+          if (!result.duplicate) trackRegistration(payload);
           form.reset();
           syncSourceOther();
           show(0);
@@ -1418,8 +1404,6 @@
     });
     document.querySelectorAll("[data-pick-package]").forEach((link) => {
       link.addEventListener("click", () => {
-        // A chosen package belongs to the full form, the first (default) registration tab.
-        document.querySelector("#reg-tab-full")?.click();
         const radio = [...document.querySelectorAll('input[name="goi_dang_ky"]')].find((input) => input.value === link.dataset.pickPackage);
         if (!radio) return;
         radio.checked = true;
@@ -2231,7 +2215,6 @@
   setupExpiry();
   setupSideNav();
   setupMobileNav();
-  wireTabs([...document.querySelectorAll("[data-reg-tab]")]);
   document.querySelectorAll(".reg-form").forEach(setupForm);
   setupCopy();
   setupChat();
