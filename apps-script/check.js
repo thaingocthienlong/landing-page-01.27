@@ -501,7 +501,7 @@ assert.deepStrictEqual(post(FORM), { ok: true, duplicate: true });
   ]);
   ['Kính chào anh/chị Lê &lt;b&gt;Văn&lt;/b&gt; Tâm &amp; Co,',
     'Viện Phương Nam (Ms. Vy/Ms. Thảo) sẽ liên hệ anh/chị qua Zalo/điện thoại để tư vấn các thông tin về khóa học và hướng dẫn các bước tiếp theo.',
-    'Viện Phương Nam cam kết bảo mật tuyệt đối thông tin cá nhân của quý anh/chị và chỉ sử dụng thông tin nhận được để phục vụ cho việc quản lý khoá học.',
+    'Viện Phương Nam dùng thông tin anh/chị cung cấp để tư vấn, quản lý khóa học và cấp giấy chứng nhận, theo Chính sách bảo vệ dữ liệu cá nhân của Viện: <a href="https://vienphuongnam.com.vn/phan-tich-du-lieu-voi-r/chinh-sach-bao-ve-du-lieu-ca-nhan.html"',
     'Văn phòng Viện Phương Nam', 'anh/chị liên hệ Viện Phương Nam</p>', 'văn phòng Viện Phương Nam.', '(028) 2242 6789', 'Ms. Vy (SĐT/Zalo)',
     '0949 761 636', 'Ms. Thảo (SĐT/Zalo)', '0912 114 511', 'href="tel:0949761636"', 'vanphong@vienphuongnam.com.vn']
     .forEach((s) => assert.ok(html.includes(s), 'receipt mentions ' + s));
@@ -1024,8 +1024,10 @@ assert.deepStrictEqual(post(FORM), { ok: true, duplicate: true });
   assert.deepStrictEqual(post(LEAD), { ok: true, duplicate: true });
   assert.deepStrictEqual(post({ ...LEAD, so_dien_thoai: '0909-123456' }), { ok: true, duplicate: true }, 'the same number spaced differently is one lead');
   const tab = sheets['Lead web'].data;
-  assert.deepStrictEqual(plain(tab[0]), plain(ctx.LEAD_HEADERS));
+  assert.deepStrictEqual(plain(tab[0]), plain(ctx.LEAD_HEADERS.concat(ctx.LEAD_CONSENT_HEADERS)));
   const row = Object.fromEntries(ctx.LEAD_HEADERS.map((h, i) => [h, tab[1][i]]));
+  // Proof of consent: a page from before the policy change sends no marketing box and no version.
+  assert.deepStrictEqual(plain(tab[1].slice(ctx.LEAD_HEADERS.length)), ['Có', 'Không', '']);
   assert.deepStrictEqual([tab.length, row['Loại form'], row['Họ và tên'], row['Hình thức học'], row.utm_content, row.fbclid, row['Trạng thái']],
     [2, 'Tư vấn', 'TEST QA', 'Trực tuyến qua Zoom', 'k201', 'fb.1', 'Mới']);
   assert.ok(!sheets['Đăng ký'], 'the consult form never writes the registration tab');
@@ -1052,9 +1054,11 @@ assert.deepStrictEqual(post(FORM), { ok: true, duplicate: true });
     huong_quan_tam: 'Chưa rõ, cần tư vấn', hinh_thuc_hoc: 'Chưa quyết định', agreement: true, page: 'https://vienphuongnam.com.vn/phan-tich-du-lieu-voi-r/', elapsed: 8, ...UTM };
   assert.deepStrictEqual(post({ ...QUICK, emailcontact: '' }), { ok: false, error: 'missing-emailcontact' });
   assert.deepStrictEqual(post({ ...QUICK, emailcontact: 'qa@' }), { ok: false, error: 'bad-email' });
-  assert.deepStrictEqual(post(QUICK), { ok: true });
+  assert.deepStrictEqual(post({ ...QUICK, marketing: true, consent_version: 'CSBVDLCN 12/2026' }), { ok: true });
   assert.deepStrictEqual(post(QUICK), { ok: true, duplicate: true });
   const quickTab = sheets['Lead web'].data;
+  const consentCol = quickTab[0].indexOf('Đồng ý xử lý');
+  assert.deepStrictEqual(plain(quickTab[1].slice(consentCol, consentCol + 3)), ['Có', 'Có', 'CSBVDLCN 12/2026'], 'the optional box and the policy version are kept');
   const quick = Object.fromEntries(ctx.LEAD_HEADERS.map((h, i) => [h, quickTab[1][i]]));
   assert.deepStrictEqual([quickTab.length, quick['Loại form'], quick['Họ và tên'], quick['Hướng quan tâm'], quick['Trạng thái']],
     [2, 'Đăng ký nhanh', 'TEST QA', 'Chưa rõ, cần tư vấn', 'Mới']);
@@ -1317,8 +1321,8 @@ assert.deepStrictEqual(post(FORM), { ok: true, duplicate: true });
   assert.deepStrictEqual(post({ ...LEAD, ...CHAT }), { ok: true });
   const web = sheets['Lead web'];
   const width = ctx.LEAD_HEADERS.length;
-  assert.deepStrictEqual(plain(web.data[0]), plain(ctx.LEAD_HEADERS).concat(['Phiên trợ lý', 'Ghi chú trợ lý']));
-  assert.deepStrictEqual(plain(web.data[1]).slice(width - 1), ['Mới', CHAT.chat_session, CHAT.chat_note]);
+  assert.deepStrictEqual(plain(web.data[0]), plain(ctx.LEAD_HEADERS).concat(['Phiên trợ lý', 'Ghi chú trợ lý'], ctx.LEAD_CONSENT_HEADERS));
+  assert.deepStrictEqual(plain(web.data[1]).slice(width - 1), ['Mới', CHAT.chat_session, CHAT.chat_note, 'Có', 'Không', '']);
   assert.strictEqual(row(TRACK, 2)[18], 'Để lại số qua trợ lý AI: ' + CHAT.chat_note);
   const told = mail.calls[mail.calls.length - 1].htmlBody;
   assert.ok(told.includes('trong khung hỏi đáp với trợ lý AI') && told.includes('>Phiên trợ lý</th>') && told.includes(CHAT.chat_session) && told.includes('Thứ 6 mình trực'), told);
@@ -1327,7 +1331,7 @@ assert.deepStrictEqual(post(FORM), { ok: true, duplicate: true });
   // of its own, with that conversation's id and note.
   assert.deepStrictEqual(post({ ...LEAD, ...CHAT, chat_note: 'nhắn thêm' }), { ok: true, duplicate: true });
   assert.deepStrictEqual(post({ ...LEAD, chat_session: 'm7q2x9b4-1a2b', chat_note: 'cuộc trò chuyện khác' }), { ok: true });
-  assert.deepStrictEqual([web.data.length, plain(web.data[2]).slice(width)], [3, ['m7q2x9b4-1a2b', 'cuộc trò chuyện khác']]);
+  assert.deepStrictEqual([web.data.length, plain(web.data[2]).slice(width)], [3, ['m7q2x9b4-1a2b', 'cuộc trò chuyện khác', 'Có', 'Không', '']]);
   assert.match(row(TRACK, 2)[18], /\n\d{2}\/\d{2} \d{2}:\d{2}: gửi thêm form tư vấn\. Để lại số qua trợ lý AI: cuộc trò chuyện khác$/);
   assert.strictEqual(row(TRACK, 3)[0], '', 'still one row for the number in the staff tab');
   web.data.splice(2, 1);
@@ -1337,21 +1341,22 @@ assert.deepStrictEqual(post(FORM), { ok: true, duplicate: true });
   // the note on their lead row says so. A lead that never used the assistant leaves both cells empty.
   cache.clear();
   assert.deepStrictEqual(post({ ...FORM, phoneregister: '0912114511', package_id: 'Gói 3', form_type: 'dang_ky', chat_session: CHAT.chat_session, chat_note: 'bỏ qua' }), { ok: true });
-  assert.deepStrictEqual(plain(web.data[2]).slice(1, 2).concat(plain(web.data[2]).slice(width)), ['Đăng ký', CHAT.chat_session, 'bỏ qua']);
+  assert.deepStrictEqual(plain(web.data[2]).slice(1, 2).concat(plain(web.data[2]).slice(width)), ['Đăng ký', CHAT.chat_session, 'bỏ qua', 'Có', 'Không', '']);
   assert.match(row(TRACK, 2)[18], /\n\d{2}\/\d{2} \d{2}:\d{2}: gửi thêm form đăng ký Gói 3\. Tên trước khi đăng ký: TEST QA\. Đã trò chuyện với trợ lý AI$/);
   cache.clear();
   assert.deepStrictEqual(post({ ...FORM, emailcontact: 'c@example.com', phoneregister: '0933222111', form_type: 'dang_ky', chat_session: 'm7q2x9b4-1a2b' }), { ok: true });
   assert.strictEqual(sheets[TRACK].data.find((r) => r[2] === '0933222111')[18], 'Đã trò chuyện với trợ lý AI');
   cache.clear();
   assert.deepStrictEqual(post({ ...LEAD, so_dien_thoai: '0944333222' }), { ok: true });
-  assert.strictEqual(web.data[4].length, width, 'no assistant, nothing past the status');
+  const chatAt = web.data[0].indexOf('Phiên trợ lý');
+  assert.ok(!web.data[4][chatAt] && !web.data[4][chatAt + 1], 'no assistant, its two cells stay empty');
   assert.strictEqual(sheets[TRACK].data.find((r) => r[2] === '0944333222')[18], '');
   assert.ok(!mail.calls[mail.calls.length - 1].htmlBody.includes('trợ lý AI'));
 
   // An id that is not the chat's own shape is dropped with its note; a note that looks like a formula stays text.
   cache.clear();
   assert.deepStrictEqual(post({ ...LEAD, so_dien_thoai: '0955444333', chat_session: '=1+1', chat_note: 'x' }), { ok: true });
-  assert.strictEqual(web.data[5].length, width);
+  assert.ok(!web.data[5][chatAt] && !web.data[5][chatAt + 1]);
   assert.deepStrictEqual(['short', 'has space 12345', 'a'.repeat(65), null, undefined, 12345678].map((chat_session) => ctx.leadChatSession_({ chat_session })), ['', '', '', '', '', '12345678']);
   assert.strictEqual(ctx.leadChatNote_(true, { chat_session: 'abcdefgh' }), 'Để lại số qua trợ lý AI');
   assert.strictEqual(ctx.leadChatNote_(true, { chat_note: 'không có mã thì không ghi' }), '');
@@ -1362,18 +1367,18 @@ assert.deepStrictEqual(post(FORM), { ok: true, duplicate: true });
   ctx.leadSheet_().getRange(1, width + 1).setValue('Người gọi');
   assert.deepStrictEqual(post({ ...LEAD, ...CHAT }), { ok: true });
   const moved = sheets['Lead web'];
-  assert.deepStrictEqual(plain(moved.data[0]).slice(width), ['Người gọi', 'Phiên trợ lý', 'Ghi chú trợ lý']);
-  assert.deepStrictEqual(plain(moved.data[1]).slice(width), [null, CHAT.chat_session, CHAT.chat_note]);
+  assert.deepStrictEqual(plain(moved.data[0]).slice(width), ['Người gọi', 'Phiên trợ lý', 'Ghi chú trợ lý'].concat(ctx.LEAD_CONSENT_HEADERS));
+  assert.deepStrictEqual(plain(moved.data[1]).slice(width), [null, CHAT.chat_session, CHAT.chat_note, 'Có', 'Không', '']);
   cache.clear();
   assert.deepStrictEqual(post({ ...LEAD, so_dien_thoai: '0966111000', ...CHAT }), { ok: true });
-  assert.strictEqual(moved.data[0].length, width + 3, 'the headers are written once');
+  assert.strictEqual(moved.data[0].length, width + 6, 'the headers are written once');
   assert.strictEqual(moved.data[2][width + 1], CHAT.chat_session);
   reset();
   const narrow = ctx.leadSheet_();
   narrow.deleteColumns(width + 1, 26 - width);
   assert.strictEqual(narrow.getMaxColumns(), width);
   assert.deepStrictEqual(post({ ...LEAD, ...CHAT }), { ok: true });
-  assert.deepStrictEqual([narrow.getMaxColumns(), narrow.data[1][width]], [width + 2, CHAT.chat_session]);
+  assert.deepStrictEqual([narrow.getMaxColumns(), narrow.data[1][width]], [width + 5, CHAT.chat_session]);
 
   // Losing the assistant's columns never costs the lead.
   reset();

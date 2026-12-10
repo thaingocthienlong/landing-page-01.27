@@ -51,6 +51,8 @@
   // Set by the chat: the id of the visitor's conversation with the assistant, "" before they have said anything.
   let chatSession = () => "";
   const withAttribution = (formType, payload) => ({ ...payload, form_type: formType, chat_session: chatSession(), ...Object.fromEntries(ATTRIBUTION_KEYS.map((key) => [key, attribution[key] || ""])) });
+  // Sent with every form and kept in the Sheet as proof of what the visitor agreed to; change it when the policy page changes.
+  const CONSENT_VERSION = "CSBVDLCN 12/2026";
 
   // While a form waits on the server its button says so and shows a small spinner; the label comes back after.
   const setSending = (button, on) => {
@@ -69,6 +71,41 @@
     document.querySelectorAll('a[href^="tel:"]').forEach((link) => {
       link.addEventListener("click", () => track("phone_click", { phone_number: link.getAttribute("href").slice(4) }, { name: "Contact" }));
     });
+  };
+
+  /* ---------- cookie bar: index.html loads the analytics and ad tags only after "Đồng ý" ---------- */
+
+  const setupCookieConsent = () => {
+    const bar = document.querySelector(".cookie-bar");
+    if (!bar) return;
+    const KEY = "vpn_cookie_consent";
+    let stored = null;
+    try { stored = window.localStorage.getItem(KEY); } catch { stored = null; }
+    let returnTo = null;
+    bar.addEventListener("click", (event) => {
+      const choice = event.target.closest("[data-cookie]")?.dataset.cookie;
+      if (!choice) return;
+      try { window.localStorage.setItem(KEY, choice); } catch { /* storage blocked: the choice holds for this page view only */ }
+      bar.hidden = true;
+      returnTo?.focus();
+      returnTo = null;
+      if (choice === "granted") {
+        window.vpnStartTracking?.();
+      } else if (window.vpnTrackingStarted) {
+        // tags already running cannot be unloaded, so drop their cookies and reload the page without them
+        const host = window.location.hostname.split(".");
+        const domains = ["", ...host.map((_, i) => `; domain=${host.slice(i).join(".")}`)];
+        document.cookie.split(";").map((pair) => pair.split("=")[0].trim()).filter((name) => /^(_ga|_gid|_gcl|_fbp|_fbc)/.test(name))
+          .forEach((name) => domains.forEach((domain) => { document.cookie = `${name}=; Max-Age=0; path=/${domain}`; }));
+        window.location.reload();
+      }
+    });
+    document.querySelectorAll("[data-cookie-settings]").forEach((button) => button.addEventListener("click", () => {
+      returnTo = button;
+      bar.hidden = false;
+      bar.querySelector("[data-cookie]").focus();
+    }));
+    if (stored !== "granted" && stored !== "denied") bar.hidden = false;
   };
 
   /* ---------- Messenger button, and a round button that opens the advisers' Zalo links ---------- */
@@ -1213,7 +1250,7 @@
       const label = labelOf(control);
       if (control.validity.valueMissing) {
         const verb = control.matches('input[type="radio"], select, input[type="checkbox"]') ? "chọn" : "nhập";
-        return control.type === "checkbox" ? "Vui lòng xác nhận đã đọc và đồng ý với Chính sách bảo mật thông tin của Viện Phương Nam." : `Vui lòng ${verb} “${label}”.`;
+        return control.type === "checkbox" ? "Vui lòng đánh dấu ô đồng ý cho Viện dùng thông tin để tư vấn và đăng ký." : `Vui lòng ${verb} “${label}”.`;
       }
       if (control.name === "ngay_sinh_ngay") return hints.ngay_sinh_ngay;
       return `“${label}” chưa đúng định dạng. ${hints[control.name] || ""}`.trim();
@@ -1297,7 +1334,7 @@
       if (quick) {
         return {
           ho_ten: get("ho_ten"), emailcontact: get("emailcontact"), so_dien_thoai: get("phoneregister"), huong_quan_tam: "Chưa rõ, cần tư vấn", hinh_thuc_hoc: "Chưa quyết định",
-          agreement: form.agreement.checked, page, elapsed, website: get("website"),
+          agreement: form.agreement.checked, marketing: form.marketing?.checked === true, consent_version: CONSENT_VERSION, page, elapsed, website: get("website"),
         };
       }
       const choice = form.querySelector('input[name="goi_dang_ky"]:checked')?.closest(".choice");
@@ -1307,7 +1344,7 @@
         phoneregister: get("phoneregister"), gioi_tinh: get("gioi_tinh"), ngay_sinh: birthText(), tinh_thanh: get("tinh_thanh"),
         vi_tri: get("vi_tri"), don_vi: get("don_vi"),
         biet_qua: get("biet_qua"), biet_qua_other: get("biet_qua_other"), agreement: form.agreement.checked,
-        page, elapsed, website: get("website"), dot: get("dot"),
+        marketing: form.marketing?.checked === true, consent_version: CONSENT_VERSION, page, elapsed, website: get("website"), dot: get("dot"),
       };
     };
 
@@ -2200,4 +2237,5 @@
   setupChat();
   setupContact();
   setupTracking();
+  setupCookieConsent();
 })();

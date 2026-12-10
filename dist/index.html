@@ -28,7 +28,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" />
     <link rel="preload" href="./fonts/source-serif-4-hero-italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./fonts/source-serif-4-hero-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./styles.css?v=20261207-name-hint" />
+    <link rel="stylesheet" href="./styles.css?v=20261210-consent" />
     <script>document.documentElement.classList.add("js");</script>
     <script type="application/ld+json">
 {
@@ -330,10 +330,15 @@
   ]
 }
     </script>
-    <!-- Tracking IDs. Leave empty to load nothing. GA4: G-XXXX, Google Ads: AW-XXXX plus the conversion label, Meta Pixel: numeric ID. -->
+    <!-- Tracking IDs. Leave empty to load nothing. GA4: G-XXXX, Google Ads: AW-XXXX plus the conversion label, Meta Pixel: numeric ID.
+         Nothing loads until the visitor presses "Đồng ý" on the cookie bar (Luật 91/2025/QH15, Điều 28): app.js calls
+         vpnStartTracking() then, and later visits start it here from the stored choice. -->
     <script>
       window.VPN_TRACKING = { ga4: "G-SVD746Q7LC", adsId: "AW-18512417411", adsLeadLabel: "ZJ4HCKqzvMAdEIOltPtE", fbPixel: "1123111857194054" };
-      (function (t) {
+      window.vpnStartTracking = function () {
+        var t = window.VPN_TRACKING;
+        if (window.vpnTrackingStarted) return;
+        window.vpnTrackingStarted = true;
         if (t.ga4 || t.adsId) {
           window.dataLayer = window.dataLayer || [];
           window.gtag = function () { window.dataLayer.push(arguments); };
@@ -350,7 +355,8 @@
           window.fbq("init", t.fbPixel);
           window.fbq("track", "PageView");
         }
-      })(window.VPN_TRACKING);
+      };
+      try { if (window.localStorage.getItem("vpn_cookie_consent") === "granted") window.vpnStartTracking(); } catch (e) {}
     </script>
   </head>
   <body>
@@ -489,7 +495,8 @@
                   <div class="field field-wide"><label for="quick-name">Họ và tên <span class="req" aria-hidden="true">*</span></label><input id="quick-name" name="ho_ten" type="text" autocomplete="name" maxlength="120" placeholder="Ví dụ: Nguyễn Văn An" required /></div>
                   <div class="field field-wide"><label for="quick-email">Email <span class="req" aria-hidden="true">*</span></label><input id="quick-email" name="emailcontact" type="email" autocomplete="email" maxlength="255" required /></div>
                   <div class="field field-wide"><label for="quick-phone">Số điện thoại <span class="req" aria-hidden="true">*</span></label><input id="quick-phone" name="phoneregister" type="tel" inputmode="tel" autocomplete="tel" pattern="(?:[0-9][\s\-]*){9,11}" maxlength="20" required /></div>
-                  <label class="consent-row field-wide" for="quick-agreement"><input id="quick-agreement" name="agreement" type="checkbox" required /><span>Tôi đã đọc và đồng ý với <a href="https://vienphuongnam.com.vn/chinh-sach-bao-mat.php" target="_blank" rel="noreferrer">Chính sách bảo mật thông tin</a> của Viện Phương Nam. <span class="req" aria-hidden="true">*</span></span></label>
+                  <label class="consent-row field-wide" for="quick-agreement"><input id="quick-agreement" name="agreement" type="checkbox" required /><span>Tôi đồng ý cho Viện Phương Nam dùng thông tin trên để liên hệ tư vấn khóa học này, theo <a href="./chinh-sach-bao-ve-du-lieu-ca-nhan.html" target="_blank">Chính sách bảo vệ dữ liệu cá nhân</a>. <span class="req" aria-hidden="true">*</span></span></label>
+                  <label class="consent-row consent-optional field-wide" for="quick-marketing"><input id="quick-marketing" name="marketing" type="checkbox" /><span>Tôi muốn nhận thông tin các khóa học khác của Viện qua email, điện thoại hoặc Zalo. <span class="optional">(Không bắt buộc, ngừng nhận lúc nào cũng được.)</span></span></label>
                 </div>
               </fieldset>
 
@@ -569,7 +576,8 @@
                     <div class="radio-grid"><label><input type="radio" name="biet_qua" value="Email" required /> Email</label><label><input type="radio" name="biet_qua" value="Zalo" /> Zalo</label><label><input type="radio" name="biet_qua" value="Facebook Viện Phương Nam" /> Facebook Viện Phương Nam</label><label><input type="radio" name="biet_qua" value="Facebook GS.TS. Nguyễn Văn Tuấn" /> Facebook GS.TS. Nguyễn Văn Tuấn</label><label><input type="radio" name="biet_qua" value="Website Viện Phương Nam" /> Website Viện Phương Nam</label><label><input type="radio" name="biet_qua" value="Người quen giới thiệu" /> Người quen giới thiệu</label><label><input type="radio" name="biet_qua" value="Hội nhóm Facebook" /> Hội nhóm Facebook</label><label><input type="radio" name="biet_qua" value="Khác" /> Khác</label></div>
                   </fieldset>
                   <div class="field field-wide consultation-other-field" hidden aria-hidden="true"><label for="consultation-other">Nếu chọn “Khác”, vui lòng nhập rõ <span class="optional">(bắt buộc khi chọn Khác)</span></label><input id="consultation-other" name="biet_qua_other" type="text" maxlength="200" disabled /></div>
-                  <label class="consent-row field-wide" for="consultation-agreement"><input id="consultation-agreement" name="agreement" type="checkbox" required /><span>Tôi đã đọc và đồng ý với <a href="https://vienphuongnam.com.vn/chinh-sach-bao-mat.php" target="_blank" rel="noreferrer">Chính sách bảo mật thông tin</a> của Viện Phương Nam. <span class="req" aria-hidden="true">*</span></span></label>
+                  <label class="consent-row field-wide" for="consultation-agreement"><input id="consultation-agreement" name="agreement" type="checkbox" required /><span>Tôi đồng ý cho Viện Phương Nam dùng thông tin trên để tư vấn, xếp lớp, thu học phí và cấp giấy chứng nhận khóa học này, theo <a href="./chinh-sach-bao-ve-du-lieu-ca-nhan.html" target="_blank">Chính sách bảo vệ dữ liệu cá nhân</a>. <span class="req" aria-hidden="true">*</span></span></label>
+                  <label class="consent-row consent-optional field-wide" for="consultation-marketing"><input id="consultation-marketing" name="marketing" type="checkbox" /><span>Tôi muốn nhận thông tin các khóa học khác của Viện qua email, điện thoại hoặc Zalo. <span class="optional">(Không bắt buộc, ngừng nhận lúc nào cũng được.)</span></span></label>
                 </div>
               </fieldset>
 
@@ -1412,11 +1420,11 @@
 
     <footer class="site-footer">
       <div class="shell footer-grid">
-        <div class="footer-brand"><span class="footer-logo"><img src="./logo.png" alt="Phuong Nam Institute" width="84" height="80" loading="lazy" /></span><strong>Viện phát triển nguồn lực xã hội Phương Nam</strong><p>Chuỗi khóa học Phân tích định lượng với R – Từ cơ bản đến chuyên sâu · 01/2027</p></div>
-        <div><h2>Thông tin liên hệ</h2><p>Số 45 Đinh Tiên Hoàng, Phường Sài Gòn, TP.&nbsp;Hồ&nbsp;Chí&nbsp;Minh</p><a href="tel:02822426789">(028) 2242 6789</a><a href="tel:0949761636">0949 761 636 · Ms. Vy (SĐT/Zalo)</a><a href="tel:0912114511">0912 114 511 · Hotline - Ms. Thảo (SĐT/Zalo)</a></div>
+        <div class="footer-brand"><span class="footer-logo"><img src="./logo.png" alt="Phuong Nam Institute" width="84" height="80" loading="lazy" /></span><strong>Viện phát triển nguồn lực xã hội Phương Nam</strong><p>Chuỗi khóa học Phân tích định lượng với R – Từ cơ bản đến chuyên sâu · 01/2027</p><p>Tổ chức khoa học và công nghệ, Giấy chứng nhận đăng ký hoạt động khoa học và công nghệ số A-2619 do Bộ Khoa học và Công nghệ cấp.</p></div>
+        <div><h2>Thông tin liên hệ</h2><p>Số 45 Đinh Tiên Hoàng, Phường Sài Gòn, TP.&nbsp;Hồ&nbsp;Chí&nbsp;Minh</p><a href="tel:02822426789">(028) 2242 6789</a><a href="tel:0949761636">0949 761 636 · Ms. Vy (SĐT/Zalo)</a><a href="tel:0912114511">0912 114 511 · Hotline - Ms. Thảo (SĐT/Zalo)</a><a href="mailto:vanphong@vienphuongnam.com.vn">vanphong@vienphuongnam.com.vn</a></div>
         <div><h2>Đường dẫn liên kết</h2><a href="https://vienphuongnam.com.vn" target="_blank" rel="noreferrer">www.vienphuongnam.com.vn <svg class="i" aria-hidden="true"><use href="#i-ext" /></svg></a><a href="https://www.facebook.com/vienphuongnam.vn" target="_blank" rel="noreferrer">Facebook Viện Phương Nam <svg class="i" aria-hidden="true"><use href="#i-ext" /></svg></a><a href="https://zalo.me/0912114511" target="_blank" rel="noreferrer">Zalo: 0912 114 511 <svg class="i" aria-hidden="true"><use href="#i-ext" /></svg></a><a href="https://www.google.com/maps/place/VI%E1%BB%86N+PH%C3%81T+TRI%E1%BB%82N+NGU%E1%BB%92N+L%E1%BB%B0C+X%C3%83+H%E1%BB%98I+PH%C6%AF%C6%A0NG+NAM/@10.7856217,106.7017188,17z/data=!3m1!4b1!4m6!3m5!1s0x31752fe076baa3e5:0x585eef495de87c1c!8m2!3d10.7856217!4d106.7017188!16s%2Fg%2F11w25gkfk3!5m1!1e1?entry=ttu&amp;g_ep=EgoyMDI2MTEwMy4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noreferrer">Chỉ đường trên Google Maps <svg class="i" aria-hidden="true"><use href="#i-ext" /></svg></a></div>
       </div>
-      <div class="shell footer-bottom"><span>© Viện phát triển nguồn lực xã hội Phương Nam</span><span>Chuỗi khóa học Phân tích định lượng với R – Từ cơ bản đến chuyên sâu · 01/2027</span></div>
+      <div class="shell footer-bottom"><span>© Viện phát triển nguồn lực xã hội Phương Nam</span><span class="footer-legal"><a href="./chinh-sach-bao-ve-du-lieu-ca-nhan.html">Chính sách bảo vệ dữ liệu cá nhân</a><button type="button" data-cookie-settings>Cài đặt cookie</button></span></div>
     </footer>
 
     <a class="button button-primary chat-launcher" href="https://m.me/239831932547339" target="_blank" rel="noreferrer" data-contact-link="Messenger"><svg class="chat-bot" aria-hidden="true"><use href="#i-messenger" /></svg> <span class="chat-launcher-text">Nhắn tư vấn qua Messenger</span></a>
@@ -1447,6 +1455,12 @@
       </div>
     </dialog>
 
-    <script src="./app.js?v=20261202-quick-form" defer></script>
+    <section class="cookie-bar" aria-labelledby="cookie-title" hidden>
+      <h2 id="cookie-title">Cookie đo lường và quảng cáo</h2>
+      <p>Bấm “Đồng ý” để trang dùng cookie của Google Analytics, Google Ads và Meta Pixel, ghi nhận trang anh/chị xem và hiệu quả quảng cáo của Viện. Đây là dữ liệu về hoạt động trực tuyến, thuộc nhóm dữ liệu cá nhân nhạy cảm. Bấm “Từ chối” thì trang vẫn dùng bình thường. <a href="./chinh-sach-bao-ve-du-lieu-ca-nhan.html#cookie" target="_blank">Xem chính sách</a></p>
+      <div class="cookie-actions"><button class="button button-primary" type="button" data-cookie="granted">Đồng ý</button><button class="button button-quiet" type="button" data-cookie="denied">Từ chối</button></div>
+    </section>
+
+    <script src="./app.js?v=20261210-consent" defer></script>
   </body>
 </html>
