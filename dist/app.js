@@ -1412,49 +1412,12 @@
     });
   };
 
-  /* ---------- date helpers and expiring offers ---------- */
+  /* ---------- date helper ---------- */
 
   // today's calendar date in Vietnam, independent of the visitor's time zone
   const vnToday = () => {
     const [y, m, d] = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).split("-").map(Number);
     return { y, m, d };
-  };
-
-  // offers tagged data-expires="YYYY-MM-DD" are struck through and greyed once that day has passed
-  const setupExpiry = () => {
-    const { y, m, d } = vnToday();
-    const today = Date.UTC(y, m - 1, d);
-    document.querySelectorAll("[data-expires]").forEach((el) => {
-      const [ey, em, ed] = el.dataset.expires.split("-").map(Number);
-      if (today <= Date.UTC(ey, em - 1, ed)) return;
-      el.classList.add("is-past");
-      if (el.textContent.trim()) el.append(Object.assign(document.createElement("span"), { className: "sr-only", textContent: " (đã hết hạn)" }));
-    });
-    const line = document.querySelector(".timeline");
-    if (line?.querySelector(".tl-before.is-past")) line.setAttribute("aria-label", line.getAttribute("aria-label") + ". Mốc ưu đãi 08/12/2026 đã qua");
-    if (line?.querySelector(".tl-after.is-past")) line.setAttribute("aria-label", line.getAttribute("aria-label") + ". Hạn chót 28/12/2026 đã qua");
-  };
-
-  /* ---------- "today" pointer on the discount timeline ---------- */
-
-  const setupTimelineNow = () => {
-    const pointer = document.querySelector("[data-timeline-now]");
-    const line = pointer?.closest(".timeline");
-    if (!pointer || !line) return;
-    // scale runs 01/10/2026 to the 28/12/2026 deadline, matching the bar proportions in CSS
-    const start = Date.UTC(2026, 9, 1);
-    const end = Date.UTC(2026, 11, 28);
-    const { y, m, d } = vnToday();
-    const ratio = Math.min(1, Math.max(0, (Date.UTC(y, m - 1, d) - start) / (end - start)));
-    const label = [d, m].map((n) => String(n).padStart(2, "0")).join("/") + "/" + y;
-    line.style.setProperty("--now", (ratio * 100).toFixed(2) + "%");
-    if (ratio < 0.1) pointer.dataset.edge = "start";
-    else if (ratio > 0.9) pointer.dataset.edge = "end";
-    const time = pointer.querySelector("time");
-    time.textContent = label;
-    time.dateTime = [y, m, d].map((n) => String(n).padStart(2, "0")).join("-");
-    line.setAttribute("aria-label", line.getAttribute("aria-label") + ". Hôm nay là " + label);
-    pointer.hidden = false;
   };
 
   /* ---------- course outline: tabs, lesson accordion ---------- */
@@ -2056,13 +2019,11 @@
       log.scrollTop = 0;
     };
 
-    // What a visitor who comes back sees under their conversation: that it is still here, and how
-    // far the two dates of the notice are (08/12/2026 the discount, 28/12/2026 the deadline).
+    // What a visitor who comes back sees under their conversation: that it is still here, and when
+    // the deadline of the notice is (28/12/2026).
     const welcomeBack = () => {
       const { y, m, d } = vnToday();
-      const today = Date.UTC(y, m - 1, d);
-      const days = Math.round((Date.UTC(2026, 11, 8) - today) / 86400000);
-      const date = days > 0 ? `\n\nCòn ${days} ngày nữa là đến mốc ưu đãi 08/12/2026.` : today < Date.UTC(2026, 11, 28) ? "\n\nHạn chót đăng ký và hoàn tất học phí: trước ngày 28/12/2026." : "";
+      const date = Date.UTC(y, m - 1, d) < Date.UTC(2026, 11, 28) ? "\n\nHạn chót đăng ký và hoàn tất học phí: trước ngày 28/12/2026." : "";
       messagesOf(`Viện Phương Nam chào mừng anh/chị quay lại. Cuộc trò chuyện lần trước vẫn còn ở trên, anh/chị cứ hỏi tiếp.${date}`).forEach((part, i) => addMessage("bot", part, i > 0));
       addOptions(["Cách đăng ký", ...(state.messages.some((turn) => turn.content === LEAD_SENT) ? [] : ["Để lại số điện thoại"]), RESTART], 0);
     };
@@ -2211,8 +2172,6 @@
   setupTabs();
   setupPackages();
   setupOutline();
-  setupTimelineNow();
-  setupExpiry();
   setupSideNav();
   setupMobileNav();
   document.querySelectorAll(".reg-form").forEach(setupForm);
