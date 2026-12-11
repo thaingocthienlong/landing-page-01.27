@@ -312,9 +312,6 @@ html.has-video-open main, html.has-video-open .hero-video { z-index: 200; }
 .reg-aside-foot strong { font: 700 1.25rem var(--serif); color: #fff; font-variant-numeric: tabular-nums; }
 .reg-aside-foot a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-weight: 600; color: #fff; }
 .reg-aside-text { padding-bottom: 8px; line-height: 1.6; }
-/* Two ways to register: the quick form first, the full three-step form in the second tab. */
-.tabs-reg { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: clamp(28px, 4vw, 44px); }
-.tabs-reg ~ .registration-grid { margin-top: clamp(20px, 3vw, 32px); }
 
 .reg-form { background: #fff; border: 1px solid var(--hair); padding: clamp(22px, 3.2vw, 44px); }
 .step-count { font-size: 0.9375rem; font-weight: 600; color: var(--ink-3); font-variant-numeric: tabular-nums; }
@@ -356,6 +353,7 @@ input[type="radio"], input[type="checkbox"] { width: 20px; height: 20px; margin:
 .consent-row { display: flex; align-items: flex-start; gap: 14px; padding: 16px; background: var(--plate); cursor: pointer; }
 .consent-row input { margin-top: 3px; }
 .consent-row a { color: var(--cobalt); font-weight: 600; }
+.consent-optional { padding-block: 0 4px; background: none; }
 .feedback { display: flex; align-items: flex-start; gap: 12px; margin-top: 24px; padding: 14px 16px; border: 1px solid; font-size: 1rem; line-height: 1.55; }
 .feedback-error { border-color: var(--signal); background: #fff4f3; color: #8f1b14; }
 .feedback-status { border-color: var(--cobalt); background: var(--cobalt-wash); color: var(--ink); }
@@ -485,35 +483,12 @@ html:not(.js) [data-step-next], html:not(.js) [data-step-prev], html:not(.js) .s
 .pkg-cta { align-self: flex-start; margin-top: auto; }
 .pkg-deals + .pkg-cta { margin-top: 26px; }
 
-.deals { margin-top: clamp(48px, 6vw, 80px); padding-top: clamp(28px, 4vw, 44px); border-top: 4px solid var(--cobalt); color: var(--cobalt); }
-.deals-title { font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem); }
-.timeline { position: relative; display: flex; height: 8px; margin: 96px 0 72px; --now: 0%; }
-.tl-before { flex: 68; background: var(--cobalt); }
-.tl-after { flex: 20; background: repeating-linear-gradient(90deg, rgba(10, 61, 145, 0.65) 0 10px, transparent 10px 18px); }
-.tl-now { position: absolute; z-index: 2; left: var(--now); top: -60px; width: 0; height: 60px; }
-.tl-now::before { content: ""; position: absolute; left: -1px; top: 30px; width: 2px; height: 30px; background: var(--cobalt-deep); }
-.tl-now::after { content: ""; position: absolute; left: -9px; top: 51px; width: 18px; height: 18px; background: var(--cobalt-deep); border: 3px solid var(--paper); border-radius: 50%; }
-.tl-now-label { position: absolute; left: 0; top: 0; transform: translateX(-50%); padding: 4px 12px; background: var(--cobalt-deep); color: #fff; font: 600 0.9375rem/1.4 var(--sans); white-space: nowrap; }
-.tl-now[data-edge="start"] .tl-now-label { transform: translateX(-12px); }
-.tl-now[data-edge="end"] .tl-now-label { transform: translateX(calc(-100% + 12px)); }
-.tl-mark { position: absolute; top: 0; transform: translateX(-50%); padding-top: 22px; font: 700 1.125rem var(--serif); text-align: center; white-space: nowrap; line-height: 1.2; }
-.tl-mark::before { content: ""; position: absolute; left: 50%; top: -8px; width: 24px; height: 24px; margin-left: -12px; background: var(--paper); border: 3px solid var(--cobalt); border-radius: 50%; }
-.tl-mark small { display: block; margin-top: 3px; font: 500 0.875rem var(--sans); white-space: normal; max-width: 150px; margin-inline: auto; }
-.tl-mark-2 { left: auto; right: 0; transform: none; }
-.tl-mark-2::before { left: auto; right: 0; margin-left: 0; }
-.tl-mark-2 small { width: max-content; max-width: 150px; text-align: right; margin-left: auto; }
 
 .pkg-deals strong span { font: inherit; color: inherit; }
 .pkg-deals li.deal-hl { display: block; margin-top: 4px; padding: 14px 16px; background: var(--cobalt); color: #fff; }
 .pkg-deals li.deal-hl strong { display: block; padding: 0; background: none; border-radius: 0; font: 700 0.8125rem var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--cobalt-tint); }
 .pkg-deals li.deal-hl > span, .pkg-deals li.deal-hl > span span { display: inline; margin-top: 4px; font: 700 1.125rem/1.4 var(--sans); color: #fff; }
 .pkg-deals li.deal-hl > span { display: block; }
-.pkg-deals li.deal-hl .is-past { color: var(--cobalt-tint); }
-.is-past, .pkg-deals .is-past, .pkg-deals li.is-past strong, .pkg-deals li.is-past span { color: var(--ink-3); text-decoration: line-through; text-decoration-thickness: 1.5px; }
-/* the early-discount lines of the hero and the form leave once the date has passed, instead of staying struck through */
-.tl-before.is-past { background: var(--hair); }
-.tl-after.is-past { background: repeating-linear-gradient(90deg, var(--hair) 0 10px, transparent 10px 18px); }
-.tl-mark.is-past::before { border-color: var(--field); }
 
 
 /* outline placeholder, faculty, faq, payment */
@@ -606,6 +581,17 @@ html:not(.js) [data-step-next], html:not(.js) [data-step-prev], html:not(.js) .s
 .footer-grid a:hover { text-decoration: underline; }
 .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 48px; padding-block: 22px; border-top: 1px solid rgba(255, 255, 255, 0.18); font-size: 0.875rem; }
 
+.footer-legal { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.footer-legal a, .footer-legal button { display: inline-flex; align-items: center; min-height: 36px; padding: 0; border: 0; background: none; color: #fff; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* cookie bar: stays until the visitor chooses; "Cài đặt cookie" in the footer opens it again */
+.cookie-bar { position: fixed; z-index: 90; left: 24px; bottom: 24px; width: min(460px, 100vw - 48px); padding: 20px 22px; background: #fff; color: var(--ink); border: 1px solid var(--ink); border-top: 4px solid var(--cobalt); }
+.cookie-bar[hidden] { display: none; }
+.cookie-bar h2 { margin: 0 0 6px; font: 700 1.125rem/1.3 var(--serif); }
+.cookie-bar p { margin: 0; font-size: 0.9375rem; line-height: 1.55; color: var(--ink-2); }
+.cookie-bar a { color: var(--cobalt); font-weight: 600; }
+.cookie-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+
 .mobile-bar { display: none; }
 
 
@@ -658,15 +644,6 @@ html:not(.js) [data-step-next], html:not(.js) [data-step-prev], html:not(.js) .s
   .pkg.is-open .pkg-body { display: flex; }
   .pkg-deals li { grid-template-columns: auto minmax(0, 1fr); }
   .primary-nav a:not(.nav-cta):nth-child(n + 5) { display: none; }
-  /* the 08/12 and 28/12 captions overlap on a line narrower than ~1000px */
-  .timeline { display: grid; gap: 22px; height: auto; margin: 28px 0 40px; }
-  .tl-before, .tl-after { display: none; }
-  .tl-now { position: relative; left: auto; top: auto; width: auto; height: auto; }
-  .tl-now::before, .tl-now::after { display: none; }
-  .tl-now .tl-now-label, .tl-now[data-edge] .tl-now-label { position: static; display: inline-block; transform: none; }
-  .tl-mark, .tl-mark-2 { position: relative; left: auto; top: auto; transform: none; padding: 0 0 0 38px; text-align: left; white-space: normal; }
-  .tl-mark::before, .tl-mark-2::before { left: 0; top: 0; margin-left: 0; }
-  .tl-mark small, .tl-mark-2 small { width: auto; max-width: none; margin: 3px 0 0; text-align: left; }
 }
 
 @media (max-width: 900px) {
@@ -685,6 +662,8 @@ html:not(.js) [data-step-next], html:not(.js) [data-step-prev], html:not(.js) .s
   .footer-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .mobile-bar { position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 2fr 1fr; gap: 8px; padding: 10px var(--gut) calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--hair); }
   .site-footer { padding-bottom: 76px; }
+  .footer-legal { flex-direction: column; align-items: flex-start; }
+  .cookie-bar { left: 0; right: 0; bottom: 0; width: auto; padding: 16px var(--gut) calc(16px + env(safe-area-inset-bottom)); border-inline: 0; border-bottom: 0; }
 }
 
 @media (max-width: 720px) {
@@ -709,11 +688,6 @@ html:not(.js) [data-step-next], html:not(.js) [data-step-prev], html:not(.js) .s
   .tab, .tab + .tab { padding: 14px 0; border-bottom: 1px solid var(--hair); box-shadow: inset 4px 0 0 transparent; padding-left: 14px; }
   .tab.is-active { box-shadow: inset 4px 0 0 var(--cobalt-deep); background: var(--cobalt); }
   .tabs { border-top: 2px solid var(--ink); }
-  /* Two short tabs stay side by side, so the form starts right under them. */
-  .tabs-reg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tabs-reg .tab { padding: 12px 10px 14px 14px; }
-  .tabs-reg .tab span { font-size: 1rem; }
-  .tabs-reg .tab strong { font-size: 0.875rem; line-height: 1.35; }
   .form-grid, .radio-grid, .choice-grid { grid-template-columns: minmax(0, 1fr); }
     .form-call { margin-left: 0; }
   .abstract { grid-template-columns: minmax(0, 1fr); }
