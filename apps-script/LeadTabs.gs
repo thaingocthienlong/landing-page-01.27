@@ -189,23 +189,29 @@ function upsertTrackRow_(track, lead, data) {
 
 // A registration gets one fee row per number and package. A quick registration gets a row with no
 // package unless the number has one already; the full form then fills that row instead of adding one.
+// A row with the same number and package (staff often add it by hand before the learner sends the form)
+// gets only the details it still lacks.
 function addFeeRow_(fees, lead, data) {
   var rows = fees.getMaxRows() - 1;
   var cols = rows > 0 ? fees.getRange(2, 1, rows, 4).getValues() : [];
   var codes = {};
   var waiting = 0;
-  for (var i = 0; i < cols.length; i++) {
+  var same = 0;
+  for (var i = 0; i < cols.length && !same; i++) {
     codes[cols[i][0]] = true;
     if (!lead.key || normalizePhone_(cols[i][1]) !== lead.key) continue;
-    if (!lead.pkg || clean_(cols[i][3]) === lead.pkg) return;
+    if (!lead.pkg) return;
+    if (clean_(cols[i][3]) === lead.pkg) same = i + 2;
     if (!clean_(cols[i][3]) && !waiting) waiting = i + 2;
   }
   var head = fees.getRange(1, 1, 1, Math.max(1, fees.getLastColumn())).getValues()[0].map(function (h) { return String(h).trim(); });
+  if (same) {
+    if (writeFeeDetails_(fees, same, head, lead, data, true, true)) addFeeNote_(fees, same, lead.short + ': form đăng ký ' + lead.pkg + ' điền thông tin còn trống');
+    return;
+  }
   if (waiting) {
     fees.getRange(waiting, 3, 1, 2).setValues([[textCell_(keptName_(clean_(cols[waiting - 2][2]), lead.name)), lead.pkg]]);
-    var note = fees.getRange(waiting, 15);
-    var line = lead.short + ': gửi thêm form đăng ký ' + lead.pkg;
-    note.setValue(note.getValue() ? note.getValue() + '. ' + line : line);
+    addFeeNote_(fees, waiting, lead.short + ': gửi thêm form đăng ký ' + lead.pkg);
     writeFeeDetails_(fees, waiting, head, lead, data, true);
     return;
   }
@@ -221,16 +227,29 @@ function addFeeRow_(fees, lead, data) {
 
 // "Hình thức" and the learner's details (P to U) are found by their headers, not by position: a tab that does
 // not have a column yet gets nothing. Written even when empty: a row that freeRow_ copied from the last learner
-// must not keep that learner's answers; filling a quick row (keep) leaves what the form did not give.
+// must not keep that learner's answers; filling a quick row (keep) leaves what the form did not give, and
+// filling a row of the same package (blanks) also leaves every cell that has a value. Returns the cells written.
 // Text format keeps "03/01/1998" a text, not a date.
-function writeFeeDetails_(fees, row, head, lead, data, keep) {
-  var formatCol = head.indexOf('Hình thức') + 1;
-  if (formatCol && (lead.format || !keep)) fees.getRange(row, formatCol).setValue(lead.format);
-  FEE_DETAILS.forEach(function (pair) {
-    var col = head.indexOf(pair[0]) + 1;
-    var value = textCell_(data[pair[1]]);
-    if (col && (value || !keep)) fees.getRange(row, col).setNumberFormat('@').setValue(value);
-  });
+function writeFeeDetails_(fees, row, head, lead, data, keep, blanks) {
+  var written = 0;
+  var put = function (name, value, text) {
+    var col = head.indexOf(name) + 1;
+    if (!col || (keep && !value)) return;
+    var cell = fees.getRange(row, col);
+    if (blanks && cell.getValue() !== '') return;
+    if (text) cell.setNumberFormat('@');
+    cell.setValue(value);
+    written++;
+  };
+  put('Hình thức', lead.format);
+  FEE_DETAILS.forEach(function (pair) { put(pair[0], textCell_(data[pair[1]]), true); });
+  return written;
+}
+
+// Adds a line to the fee row's "Ghi chú" (O).
+function addFeeNote_(fees, row, line) {
+  var note = fees.getRange(row, 15);
+  note.setValue(note.getValue() ? note.getValue() + '. ' + line : line);
 }
 
 // The management file (DS CHÍNH) reads A1:V601 of the fee tab through IMPORTRANGE in its hidden tab
