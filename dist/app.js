@@ -960,8 +960,16 @@
 
     setScenario("r", { animate: false });
     syncHash();
-    lockHeight();
-    document.fonts?.ready.then(lockHeight);
+    // measuring every figure is the longest task at load on a phone, so it waits until the section comes near
+    const lockSoon = () => (document.fonts ? document.fonts.ready.then(lockHeight) : lockHeight());
+    if ("IntersectionObserver" in window) {
+      const near = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        near.disconnect();
+        lockSoon();
+      }, { rootMargin: "800px 0px" });
+      near.observe(panel);
+    } else lockSoon();
     let lockTimer = 0;
     window.addEventListener("resize", () => {
       window.clearTimeout(lockTimer);
@@ -1418,6 +1426,27 @@
   const vnToday = () => {
     const [y, m, d] = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).split("-").map(Number);
     return { y, m, d };
+  };
+
+  /* ---------- who it is for, matched to the ad group ---------- */
+
+  // A visitor from a Google Ads group (utm_content) reads a line for that group under the byline, and its row comes first.
+  const setupFit = () => {
+    const lines = {
+      "gg-lv": "Dành cho học viên cao học, nghiên cứu sinh cần tự phân tích số liệu luận văn, luận án bằng R. Không cần biết lập trình.",
+      r: "Dành cho người đang dùng SPSS, Stata muốn chuyển sang R, phần mềm miễn phí. Không cần biết lập trình.",
+      yt: "Dành cho bác sĩ, dược sĩ, người làm nghiên cứu y khoa cần tự phân tích số liệu và đánh giá chi phí - hiệu quả bằng R.",
+      k2: "Dành cho nhà quản lí, bác sĩ, dược sĩ cần đánh giá chi phí - hiệu quả (QALY, ICER, mô hình Markov) bằng R.",
+      kt: "Dành cho người làm kinh tế, tài chính cần phân tích và dự báo dữ liệu theo thời gian bằng R.",
+      k3: "Dành cho người cần dự báo dữ liệu theo thời gian bằng R: exponential smoothing, ARIMA, Prophet.",
+      gd: "Dành cho người nghiên cứu giáo dục, khoa học xã hội cần tự phân tích số liệu bằng R. Không cần biết lập trình.",
+    };
+    const key = new URLSearchParams(window.location.search).get("utm_content");
+    if (!key) return;
+    const line = document.querySelector("[data-fit-line]");
+    if (line && Object.prototype.hasOwnProperty.call(lines, key)) line.textContent = lines[key];
+    const row = [...document.querySelectorAll("[data-fit]")].find((el) => el.dataset.fit.split(" ").includes(key));
+    row?.parentElement.prepend(row);
   };
 
   /* ---------- course outline: tabs, lesson accordion ---------- */
@@ -2172,6 +2201,7 @@
   setupTabs();
   setupPackages();
   setupOutline();
+  setupFit();
   setupSideNav();
   setupMobileNav();
   document.querySelectorAll(".reg-form").forEach(setupForm);
