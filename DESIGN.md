@@ -198,7 +198,7 @@ Square. Radius is 2px on buttons, inputs and toggle; 50% only on step-number dis
 - Three steps (package and contact, personal details, background and consent), a cobalt stepper aside with numbered discs, step counter. Each step is checked locally before the next; the last step posts to the Apps Script endpoint. A field to fix shows an inline notice opening with a 24px red disc and white X. Sending opens a modal dialog (white sheet, 1px ink border, 4px top rule, flat, ink backdrop at 60%, page scroll locked): a cobalt ring spins with "Đang gửi đăng ký" and it cannot be dismissed. The same dialog then reports the result with a 56px disc that pops in: green tick, "Đã gửi đăng ký thành công", the adviser promise and "Đóng"; or red X, "Chưa gửi được đăng ký", the data-kept note, the office and Ms. Vy phone links, "Gửi lại" and "Đóng". Escape and a backdrop click close the result; under reduced motion the ring is still and nothing pops.
 
 ### Navigation
-- White sticky header, serif wordmark, sans links with a growing 2px cobalt underline, cobalt CTA. Below 900px a 48px toggle opens a stacked list and a fixed bottom bar offers Call and register.
+- White sticky header, serif wordmark, sans links with a growing 2px cobalt underline, cobalt CTA. Below 900px a 48px toggle opens a stacked list and a fixed bottom bar offers Call and register. Until the visitor picks Đồng ý or Từ chối, the cookie bar sits right on top of that bottom bar, never over it, with its title hidden and 13px text, so register and call stay in reach (13/12/2026: over it, it hid both buttons and took about 42% of a 390 x 664 screen). Its wording stays whole: it tells the visitor the data is sensitive personal data.
 
 ## Do's and Don'ts
 

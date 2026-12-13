@@ -663,7 +663,12 @@ html:not(.js) [data-step-next], html:not(.js) [data-step-prev], html:not(.js) .s
   .mobile-bar { position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 2fr 1fr; gap: 8px; padding: 10px var(--gut) calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--hair); }
   .site-footer { padding-bottom: 76px; }
   .footer-legal { flex-direction: column; align-items: flex-start; }
-  .cookie-bar { left: 0; right: 0; bottom: 0; width: auto; padding: 16px var(--gut) calc(16px + env(safe-area-inset-bottom)); border-inline: 0; border-bottom: 0; }
+  /* sits on the Đăng ký/Gọi bar (10 + 50 + 10 px and its 1 px border) instead of over it, so the bar's buttons stay in reach */
+  .cookie-bar { left: 0; right: 0; bottom: calc(71px + env(safe-area-inset-bottom)); width: auto; padding: 12px var(--gut); border-inline: 0; border-bottom: 1px solid var(--hair); }
+  .cookie-bar h2 { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .cookie-bar p { font-size: 0.8125rem; line-height: 1.45; }
+  .cookie-actions { margin-top: 10px; }
+  .cookie-actions .button { min-height: 44px; padding-block: 8px; }
 }
 
 @media (max-width: 720px) {
