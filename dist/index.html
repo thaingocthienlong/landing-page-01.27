@@ -27,7 +27,7 @@
     <link rel="preload" href="./fonts/source-serif-4-hero-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./fonts/source-sans-3-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./fonts/source-sans-3-normal-vietnamese.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="./styles.css?v=20261213-cookie" />
+    <link rel="stylesheet" href="./styles.css?v=20261215-zalo" />
     <script>document.documentElement.classList.add("js");</script>
     <script type="application/ld+json">
 {
@@ -433,6 +433,7 @@
       <section class="hero" id="top" aria-labelledby="hero-title">
         <div class="shell hero-grid">
           <div class="hero-copy">
+            <p class="hero-price">Học phí từ <strong>3,5&nbsp;triệu</strong> · Hạn <strong class="is-due">28/12</strong></p>
             <h1 id="hero-title"><span class="magic"><span class="magic-star" aria-hidden="true"><svg viewBox="0 0 512 512"><path d="M512 255.1c0 11.34-7.406 20.86-18.25 23.64l-171.3 42.78-42.78 171.1C276.7 503.5 266.4 512 255.1 512s-20.84-8.5-23.62-19.31l-42.78-171.1L18.25 278.8C7.406 275.1 0 266.4 0 255.1s7.406-20.84 18.25-23.62l171.1-42.78 42.78-171.1C235.2 7.406 245.6 0 255.1 0s20.84 7.406 23.62 18.25l42.78 171.1 171.1 42.78C504.6 234.3 512 244.6 512 255.1z"/></svg></span><span class="magic-star" aria-hidden="true"><svg viewBox="0 0 512 512"><path d="M512 255.1c0 11.34-7.406 20.86-18.25 23.64l-171.3 42.78-42.78 171.1C276.7 503.5 266.4 512 255.1 512s-20.84-8.5-23.62-19.31l-42.78-171.1L18.25 278.8C7.406 275.1 0 266.4 0 255.1s7.406-20.84 18.25-23.62l171.1-42.78 42.78-171.1C235.2 7.406 245.6 0 255.1 0s20.84 7.406 23.62 18.25l42.78 171.1 171.1 42.78C504.6 234.3 512 244.6 512 255.1z"/></svg></span><span class="magic-star" aria-hidden="true"><svg viewBox="0 0 512 512"><path d="M512 255.1c0 11.34-7.406 20.86-18.25 23.64l-171.3 42.78-42.78 171.1C276.7 503.5 266.4 512 255.1 512s-20.84-8.5-23.62-19.31l-42.78-171.1L18.25 278.8C7.406 275.1 0 266.4 0 255.1s7.406-20.84 18.25-23.62l171.1-42.78 42.78-171.1C235.2 7.406 245.6 0 255.1 0s20.84 7.406 23.62 18.25l42.78 171.1 171.1 42.78C504.6 234.3 512 244.6 512 255.1z"/></svg></span><span class="magic-text">Phân&nbsp;tích định&nbsp;lượng với&nbsp;R</span></span>,<span class="h1-sub"> từ&nbsp;cơ&nbsp;bản đến&nbsp;chuyên&nbsp;sâu</span></h1>
             <p class="byline"><strong>Chuỗi khóa học do GS.TS. Nguyễn Văn Tuấn trực tiếp giảng dạy.</strong></p>
             <p class="hero-fit" data-fit-line>Dành cho người cần tự phân tích số liệu luận văn, luận án, bài báo khoa học, kể cả người chưa biết lập trình hoặc đang dùng SPSS, Stata.</p>
@@ -1400,13 +1401,7 @@
 
     <a class="button button-primary chat-launcher" href="https://m.me/239831932547339" target="_blank" rel="noreferrer" data-contact-link="Messenger"><svg class="chat-bot" aria-hidden="true"><use href="#i-messenger" /></svg> <span class="chat-launcher-text">Nhắn tư vấn qua Messenger</span></a>
 
-    <div class="contact-fab" data-contact>
-      <ul class="contact-menu" id="contact-menu" hidden>
-        <li><a href="https://zalo.me/0949761636" target="_blank" rel="noreferrer" data-contact-link="Zalo"><svg class="contact-logo" aria-hidden="true"><use href="#i-zalo" /></svg> Zalo Ms. Vy</a></li>
-        <li><a href="https://zalo.me/0912114511" target="_blank" rel="noreferrer" data-contact-link="Zalo"><svg class="contact-logo" aria-hidden="true"><use href="#i-zalo" /></svg> Zalo Ms. Thảo</a></li>
-      </ul>
-      <button type="button" class="contact-toggle" aria-expanded="false" aria-controls="contact-menu" aria-label="Nhắn Zalo cho tư vấn viên của Viện"><span class="contact-marks" aria-hidden="true"><svg class="contact-logo"><use href="#i-zalo" /></svg></span><svg class="i contact-shut" aria-hidden="true"><use href="#i-close" /></svg></button>
-    </div>
+    <a class="contact-fab" href="https://zalo.me/0912114511" target="_blank" rel="noreferrer" data-contact-link="Zalo" aria-label="Nhắn Zalo cho tư vấn viên Ms. Thảo, 0912 114 511"><svg class="contact-logo" aria-hidden="true"><use href="#i-zalo" /></svg></a>
 
     <div class="mobile-bar" aria-label="Hành động nhanh">
       <a class="button button-primary" href="#registration">Đăng ký <svg class="i" aria-hidden="true"><use href="#i-arrow" /></svg></a>
@@ -1433,9 +1428,11 @@
     </section>
     <script>
       // shown as the page is parsed, not by app.js after load: shown late, the bar was the phone view's largest paint (LCP 3.5 s)
-      (function (bar) { var c = null; try { c = window.localStorage.getItem("vpn_cookie_consent"); } catch (e) {} if (c !== "granted" && c !== "denied") bar.hidden = false; })(document.querySelector(".cookie-bar"));
+      (function (bar) { var c = null; try { c = window.localStorage.getItem("vpn_cookie_consent"); } catch (e) {} if (c !== "granted" && c !== "denied") bar.hidden = false;
+        // the phone's Zalo and Messenger buttons ride above the bar while it is open (its height, 0 when hidden)
+        if (window.ResizeObserver) new ResizeObserver(function () { document.documentElement.style.setProperty("--cookie-h", bar.offsetHeight + "px"); }).observe(bar); })(document.querySelector(".cookie-bar"));
     </script>
 
-    <script src="./app.js?v=20261211-fit" defer></script>
+    <script src="./app.js?v=20261215-zalo" defer></script>
   </body>
 </html>

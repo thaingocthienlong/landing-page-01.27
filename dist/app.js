@@ -102,7 +102,7 @@
     if (stored !== "granted" && stored !== "denied") bar.hidden = false;
   };
 
-  /* ---------- Messenger button, and a round button that opens the advisers' Zalo links ---------- */
+  /* ---------- Messenger button, and a round Zalo button that opens the hotline adviser's Zalo ---------- */
 
   const trackContact = (link) => {
     const method = link.dataset.contactLink;
@@ -110,28 +110,12 @@
   };
 
   const setupContact = () => {
-    document.querySelectorAll(".chat-launcher[data-contact-link]").forEach((link) => link.addEventListener("click", () => trackContact(link)));
-    const root = document.querySelector("[data-contact]");
-    const toggle = root?.querySelector(".contact-toggle");
-    const menu = root?.querySelector(".contact-menu");
-    if (!toggle || !menu) return;
-    const setOpen = (open) => {
-      menu.hidden = !open;
-      toggle.setAttribute("aria-expanded", String(open));
-    };
-    toggle.addEventListener("click", () => setOpen(menu.hidden));
-    root.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape" || menu.hidden) return;
-      setOpen(false);
-      toggle.focus();
-    });
-    document.addEventListener("click", (event) => { if (!menu.hidden && !root.contains(event.target)) setOpen(false); });
-    menu.querySelectorAll("[data-contact-link]").forEach((link) => {
-      link.addEventListener("click", () => {
-        trackContact(link);
-        setOpen(false);
-      });
-    });
+    document.querySelectorAll(".chat-launcher[data-contact-link], .contact-fab[data-contact-link]").forEach((link) => link.addEventListener("click", () => trackContact(link)));
+    // the floating Messenger and Zalo buttons stand aside while the registration form is on screen, so they never sit on a field
+    const form = document.getElementById("consultation-form");
+    if (form && "IntersectionObserver" in window) {
+      new IntersectionObserver(([entry]) => document.documentElement.classList.toggle("form-in-view", entry.isIntersecting)).observe(form);
+    }
   };
 
   /* ---------- figures: seeded synthetic data, drawn as SVG ---------- */
