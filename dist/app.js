@@ -11,10 +11,11 @@
     if (fb && typeof window.fbq === "function") window.fbq("track", fb.name, fb.params || {});
   };
 
-  const adsLeadConversion = (params = {}) => {
+  // key names a conversion label in VPN_TRACKING; gtag exists only after the visitor accepts cookies
+  const adsConversion = (key, params = {}) => {
     const t = window.VPN_TRACKING || {};
-    if (t.adsId && t.adsLeadLabel && typeof window.gtag === "function") {
-      window.gtag("event", "conversion", { send_to: `${t.adsId}/${t.adsLeadLabel}`, ...params });
+    if (t.adsId && t[key] && typeof window.gtag === "function") {
+      window.gtag("event", "conversion", { send_to: `${t.adsId}/${t[key]}`, ...params });
     }
   };
 
@@ -23,7 +24,7 @@
     const value = Number(((payload.package.match(/(\d{1,3}(?:\.\d{3})+)/) || [])[1] || "0").replace(/\./g, ""));
     track("generate_lead", { form_id: "consultation-form", currency: "VND", value, package: payload.package_id }, { name: "Lead", params: { currency: "VND", value, content_name: payload.package_id } });
     track("registration_complete", { currency: "VND", value, package: payload.package_id }, { name: "CompleteRegistration", params: { currency: "VND", value, content_name: payload.package_id } });
-    adsLeadConversion({ currency: "VND", value });
+    adsConversion("adsLeadLabel", { currency: "VND", value });
   };
 
   /* ---------- ad attribution: the first UTM set seen in this tab session, sent with the registration form ---------- */
@@ -107,6 +108,8 @@
   const trackContact = (link) => {
     const method = link.dataset.contactLink;
     track("contact_click", { method }, { name: "Contact", params: { content_name: method } });
+    // only the floating Zalo button counts in Google Ads (secondary action "Bấm Zalo trang đích khóa R"), not Messenger
+    if (link.matches(".contact-fab")) adsConversion("adsZaloLabel");
   };
 
   const setupContact = () => {
