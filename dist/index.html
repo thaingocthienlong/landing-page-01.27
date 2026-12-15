@@ -333,7 +333,7 @@
          Nothing loads until the visitor presses "Đồng ý" on the cookie bar (Luật 91/2025/QH15, Điều 28): app.js calls
          vpnStartTracking() then, and later visits start it here from the stored choice. -->
     <script>
-      window.VPN_TRACKING = { ga4: "G-SVD746Q7LC", adsId: "AW-18512417411", adsLeadLabel: "ZJ4HCKqzvMAdEIOltPtE", fbPixel: "1123111857194054" };
+      window.VPN_TRACKING = { ga4: "G-SVD746Q7LC", adsId: "AW-18512417411", adsLeadLabel: "ZJ4HCKqzvMAdEIOltPtE", adsZaloLabel: "hj2RCJD93swdEIOltPtE", fbPixel: "1123111857194054" };
       window.vpnStartTracking = function () {
         var t = window.VPN_TRACKING;
         if (window.vpnTrackingStarted) return;
@@ -1433,6 +1433,6 @@
         if (window.ResizeObserver) new ResizeObserver(function () { document.documentElement.style.setProperty("--cookie-h", bar.offsetHeight + "px"); }).observe(bar); })(document.querySelector(".cookie-bar"));
     </script>
 
-    <script src="./app.js?v=20261215-zalo" defer></script>
+    <script src="./app.js?v=20261215-zalo-ads" defer></script>
   </body>
 </html>
