@@ -302,3 +302,9 @@ Made to lift Google Ads' "landing page experience" (rated below average for near
 - Hero abstract list: the third row "Ưu đãi học phí" now gives the offers still open (5% for a group of 3 on the same package, Gói 1 to 4; 10% for former learners) with a link to the tuition section, in place of the lapsed 10% early offer (removed from the page 10/12/2026, see the tuition section). Ink, not signal red.
 - Source Sans 3 is served from `./fonts` like Source Serif 4, its Latin and Vietnamese subsets preloaded: the Google Fonts stylesheet held up the first paint, and its late swap shifted the hero (layout shift 0.13 to 0.15 in Lighthouse's phone test).
 - The programs panel's height lock, which draws every figure once, waits until the section is within 800px of the screen instead of running at load.
+
+## Zalo button and fee line on phones (15/12/2026, owner's request)
+- The round Zalo button is now a plain link to the hotline adviser's Zalo (Ms. Thảo, zalo.me/0912114511): one tap instead of a menu of two advisers. Ms. Vy's number (SĐT/Zalo) stays in the registration aside and the footer. A click reports `contact_click` (method Zalo) to GA4 and Contact to Meta, only after the visitor accepts cookies.
+- While the cookie bar is open on a phone, the Zalo and Messenger buttons ride above it (the inline script after the bar keeps `--cookie-h` at its height); on screens under 600px high they wait behind it instead, since lifted they would land on the header.
+- The Zalo and Messenger buttons hide while the registration form is on screen, so they never sit on a field.
+- Below 900px a line above the H1 reads "Học phí từ 3,5 triệu · Hạn 28/12" (lowest package fee, Gói 5; deadline in signal red), because on a phone the H1 fills the first screen. The title's sparkles no longer rise above the H1 there.
