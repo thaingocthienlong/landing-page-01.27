@@ -938,3 +938,8 @@ svg.chat-bot { width: 34px; height: 34px; padding: 2px; border-radius: 50%; back
 .r-gallery__bio-content p { margin-top:6px; color:#344a41; line-height:1.68; }
 .r-gallery__scholar { display:inline-flex; align-items:center; min-height:44px; margin-top:13px; gap:5px; color:var(--gallery-ink); font-weight:650; }
 @media(max-width:360px) {.r-gallery__highlights dt {font-size:.78rem;}}
+
+/* Keep each ScholarGPS profile beside the lecturer name. */
+.r-gallery__name-row { display:flex; flex-wrap:wrap; align-items:flex-end; column-gap:12px; row-gap:0; }
+.r-gallery__name-row h3 { min-width:0; }
+.r-gallery__name-row .r-gallery__scholar { flex:none; margin:0 0 0 auto; min-height:38px; font-size:.78rem; white-space:nowrap; }
