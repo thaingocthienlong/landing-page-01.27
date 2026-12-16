@@ -1294,6 +1294,20 @@ assert.deepStrictEqual(post(FORM), { ok: true, duplicate: true });
   fullDetails.data.slice(1).forEach((r, i) => { r[0] = 'DK-TEST-' + i; r[1] = '0900000000'; r[2] = 'TEST QA'; r[3] = 'Gói 2'; r[15] = 'cu@example.com'; r[20] = 'Bệnh viện cũ'; });
   assert.deepStrictEqual(post({ ...FORM, phoneregister: '0944000888' }), { ok: true });
   assert.deepStrictEqual([row(FEES, 1001)[1], row(FEES, 1001)[15], row(FEES, 1001)[20]], ['0944000888', 'an@example.com', 'Bệnh viện A']);
+  // A row staff added by hand with the same number and package: the form fills only the cells still empty.
+  reset();
+  prefillTrack();
+  const handFees = withDetails(prefillFees());
+  handFees.data[1].splice(0, 4, 'DK-TEST-1', '0944000999', 'Nguyễn Văn An', 'Gói 1');
+  handFees.data[1].splice(14, 8, 'Thêm tay', '', 'Nữ', '', '', '', '', 'Trực tuyến qua Zoom');
+  assert.deepStrictEqual(post({ ...FORM, phoneregister: '0944 000 999', hinh_thuc_hoc: 'Trực tiếp tại Viện' }), { ok: true });
+  assert.strictEqual(row(FEES, 3)[0], '', 'no second fee row');
+  assert.deepStrictEqual(plain(row(FEES, 2)).slice(15, 22),
+    ['an@example.com', 'Nữ', '01/01/1990', 'TP. Hồ Chí Minh', 'Bác sĩ', 'Bệnh viện A', 'Trực tuyến qua Zoom']);
+  assert.match(row(FEES, 2)[14], /^Thêm tay\. \d{2}\/\d{2} \d{2}:\d{2}: form đăng ký Gói 1 điền thông tin còn trống$/);
+  cache.clear();
+  assert.deepStrictEqual(post({ ...FORM, phoneregister: '0944000999' }), { ok: true });
+  assert.strictEqual(row(FEES, 2)[14].split('. ').length, 2, 'nothing left to fill: no second note');
 
   // Staff renamed both tabs: they are found by id.
   reset();
