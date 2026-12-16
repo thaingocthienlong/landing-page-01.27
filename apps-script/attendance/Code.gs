@@ -23,7 +23,7 @@ var MARK_NOT_ENROLLED = 'KĐK';
 var COURSES = {
   K1: { name: 'Phân tích dữ liệu với R cơ bản', days: ['08/01/2027', '09/01/2027', '10/01/2027'] },
   K2: { name: 'Phân tích chi phí - hiệu quả trong y tế', days: ['12/01/2027', '13/01/2027'] },
-  K3: { name: 'Phân tích dữ liệu chuỗi thời gian', days: ['15/01/2027', '16/01/2027', '17/01/2027'] }
+  K3: { name: 'Phân tích dữ liệu chuỗi thời gian với R', days: ['15/01/2027', '16/01/2027', '17/01/2027'] }
 };
 var PACKAGES = { 1: ['K1', 'K2', 'K3'], 2: ['K1', 'K2'], 3: ['K1', 'K3'], 4: ['K2', 'K3'], 5: ['K2'], 6: ['K3'] };
 var COURSE_BY_DAY = {};
