@@ -16,7 +16,7 @@ Vietnamese researchers, postgraduate students, lecturers, and health/pharma/heal
 
 ## Product Purpose
 
-Sell seats in "Chuỗi khóa học Phân tích định lượng với R" (01/2027), run by Viện Phương Nam: three linked courses, 08/01–17/01/2027, in person at 45 Đinh Tiên Hoàng (TP. Hồ Chí Minh) or online via Zoom. Success is a completed registration and tuition payment by 28/12/2026 (early-bird deadline 08/12/2026).
+Sell seats in "Chuỗi khóa học Phân tích định lượng với R" (01/2027), run by Viện Phương Nam: three linked courses, 08/01–17/01/2027, in person at 45 Đinh Tiên Hoàng (TP. Hồ Chí Minh) or online via Zoom. Success is a completed registration and tuition payment by the end of 31/12/2026 (early-bird deadline 08/12/2026).
 
 ## Positioning
 
