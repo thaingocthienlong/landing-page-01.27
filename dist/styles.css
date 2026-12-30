@@ -23,14 +23,18 @@
   --section: clamp(64px, 8vw, 120px);
 }
 
-/* Source Serif 4 is served from ./fonts: the Latin, Latin Extended and Vietnamese subsets of the variable font from
-   Google Fonts (SIL Open Font License, see fonts/OFL.txt). */
+/* Source Serif 4 and Source Sans 3 are served from ./fonts: the Latin, Latin Extended and Vietnamese subsets of the
+   variable fonts from Google Fonts (SIL Open Font License, see fonts/OFL.txt). Source Sans 3 came from Google's servers
+   until 10/12/2026: its stylesheet held up the first paint on phones by two extra connections. */
 @font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("./fonts/source-serif-4-normal-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("./fonts/source-serif-4-normal-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("./fonts/source-serif-4-normal-vietnamese.woff2") format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
 @font-face { font-family: "Source Serif 4"; font-style: italic; font-weight: 400 700; font-display: swap; src: url("./fonts/source-serif-4-italic-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Source Serif 4"; font-style: italic; font-weight: 400 700; font-display: swap; src: url("./fonts/source-serif-4-italic-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "Source Serif 4"; font-style: italic; font-weight: 400 700; font-display: swap; src: url("./fonts/source-serif-4-italic-vietnamese.woff2") format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("./fonts/source-sans-3-normal-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("./fonts/source-sans-3-normal-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("./fonts/source-sans-3-normal-vietnamese.woff2") format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
 
 /* The hero title's own letters only, 12-13 KB per style, preloaded in index.html, so the title is set in Source Serif 4
    from the first paint instead of swapping in later and shifting the page. Made by Google Fonts' ?text= request with
@@ -188,6 +192,9 @@ section { padding-block: var(--section); }
 @keyframes magic-rotate { from { transform: rotate(0deg); } to { transform: rotate(180deg); } }
 .byline { margin-top: 16px; font-size: 1.1875rem; color: var(--ink); }
 .byline strong { font-weight: 700; }
+.hero-fit { margin-top: 10px; max-width: 60ch; color: var(--ink-2); }
+/* phones only: price and deadline on the first screen, which the H1 fills; wide screens show both in the abstract list */
+.hero-price { display: none; }
 .abstract { margin-top: 22px; border-top: 2px solid var(--ink); }
 .abstract { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
 .abstract div { padding: 9px 0; border-bottom: 1px solid var(--hair); }
@@ -307,9 +314,6 @@ html.has-video-open main, html.has-video-open .hero-video { z-index: 200; }
 .reg-aside-foot strong { font: 700 1.25rem var(--serif); color: #fff; font-variant-numeric: tabular-nums; }
 .reg-aside-foot a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-weight: 600; color: #fff; }
 .reg-aside-text { padding-bottom: 8px; line-height: 1.6; }
-/* Two ways to register: the quick form first, the full three-step form in the second tab. */
-.tabs-reg { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: clamp(28px, 4vw, 44px); }
-.tabs-reg ~ .registration-grid { margin-top: clamp(20px, 3vw, 32px); }
 
 .reg-form { background: #fff; border: 1px solid var(--hair); padding: clamp(22px, 3.2vw, 44px); }
 .step-count { font-size: 0.9375rem; font-weight: 600; color: var(--ink-3); font-variant-numeric: tabular-nums; }
@@ -343,8 +347,6 @@ input[type="radio"], input[type="checkbox"] { width: 20px; height: 20px; margin:
 .choice input { margin-top: 3px; }
 .choice strong { display: block; font-weight: 600; line-height: 1.35; }
 .choice small { display: block; margin-top: 2px; color: var(--ink-3); font-size: 0.9375rem; }
-.choice small.is-early { color: var(--ink-2); }
-.choice small.is-early b { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 .choice:hover { background: var(--plate); }
 .choice:has(input:checked) { background: var(--cobalt-wash); border-color: var(--cobalt); z-index: 1; }
 .radio-row { display: flex; gap: 28px; }
@@ -353,6 +355,7 @@ input[type="radio"], input[type="checkbox"] { width: 20px; height: 20px; margin:
 .consent-row { display: flex; align-items: flex-start; gap: 14px; padding: 16px; background: var(--plate); cursor: pointer; }
 .consent-row input { margin-top: 3px; }
 .consent-row a { color: var(--cobalt); font-weight: 600; }
+.consent-optional { padding-block: 0 4px; background: none; }
 .feedback { display: flex; align-items: flex-start; gap: 12px; margin-top: 24px; padding: 14px 16px; border: 1px solid; font-size: 1rem; line-height: 1.55; }
 .feedback-error { border-color: var(--signal); background: #fff4f3; color: #8f1b14; }
 .feedback-status { border-color: var(--cobalt); background: var(--cobalt-wash); color: var(--ink); }
@@ -482,37 +485,12 @@ html:not(.js) [data-step-next], html:not(.js) [data-step-prev], html:not(.js) .s
 .pkg-cta { align-self: flex-start; margin-top: auto; }
 .pkg-deals + .pkg-cta { margin-top: 26px; }
 
-.deals { margin-top: clamp(48px, 6vw, 80px); padding-top: clamp(28px, 4vw, 44px); border-top: 4px solid var(--cobalt); color: var(--cobalt); }
-.deals-title { font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem); }
-.timeline { position: relative; display: flex; height: 8px; margin: 96px 0 72px; --now: 0%; }
-.tl-before { flex: 68; background: var(--cobalt); }
-.tl-after { flex: 20; background: repeating-linear-gradient(90deg, rgba(10, 61, 145, 0.65) 0 10px, transparent 10px 18px); }
-.tl-now { position: absolute; z-index: 2; left: var(--now); top: -60px; width: 0; height: 60px; }
-.tl-now::before { content: ""; position: absolute; left: -1px; top: 30px; width: 2px; height: 30px; background: var(--cobalt-deep); }
-.tl-now::after { content: ""; position: absolute; left: -9px; top: 51px; width: 18px; height: 18px; background: var(--cobalt-deep); border: 3px solid var(--paper); border-radius: 50%; }
-.tl-now-label { position: absolute; left: 0; top: 0; transform: translateX(-50%); padding: 4px 12px; background: var(--cobalt-deep); color: #fff; font: 600 0.9375rem/1.4 var(--sans); white-space: nowrap; }
-.tl-now[data-edge="start"] .tl-now-label { transform: translateX(-12px); }
-.tl-now[data-edge="end"] .tl-now-label { transform: translateX(calc(-100% + 12px)); }
-.tl-mark { position: absolute; top: 0; transform: translateX(-50%); padding-top: 22px; font: 700 1.125rem var(--serif); text-align: center; white-space: nowrap; line-height: 1.2; }
-.tl-mark::before { content: ""; position: absolute; left: 50%; top: -8px; width: 24px; height: 24px; margin-left: -12px; background: var(--paper); border: 3px solid var(--cobalt); border-radius: 50%; }
-.tl-mark small { display: block; margin-top: 3px; font: 500 0.875rem var(--sans); white-space: normal; max-width: 150px; margin-inline: auto; }
-.tl-mark-1 { left: calc(68 / 88 * 100%); }
-.tl-mark-2 { left: auto; right: 0; transform: none; }
-.tl-mark-2::before { left: auto; right: 0; margin-left: 0; }
-.tl-mark-2 small { width: max-content; max-width: 150px; text-align: right; margin-left: auto; }
 
 .pkg-deals strong span { font: inherit; color: inherit; }
 .pkg-deals li.deal-hl { display: block; margin-top: 4px; padding: 14px 16px; background: var(--cobalt); color: #fff; }
 .pkg-deals li.deal-hl strong { display: block; padding: 0; background: none; border-radius: 0; font: 700 0.8125rem var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--cobalt-tint); }
 .pkg-deals li.deal-hl > span, .pkg-deals li.deal-hl > span span { display: inline; margin-top: 4px; font: 700 1.125rem/1.4 var(--sans); color: #fff; }
 .pkg-deals li.deal-hl > span { display: block; }
-.pkg-deals li.deal-hl .is-past { color: var(--cobalt-tint); }
-.is-past, .pkg-deals .is-past, .pkg-deals li.is-past strong, .pkg-deals li.is-past span { color: var(--ink-3); text-decoration: line-through; text-decoration-thickness: 1.5px; }
-/* the early-discount lines of the hero and the form leave once the date has passed, instead of staying struck through */
-.is-early.is-past { display: none; }
-.tl-before.is-past { background: var(--hair); }
-.tl-after.is-past { background: repeating-linear-gradient(90deg, var(--hair) 0 10px, transparent 10px 18px); }
-.tl-mark.is-past::before { border-color: var(--field); }
 
 
 /* outline placeholder, faculty, faq, payment */
@@ -574,6 +552,13 @@ html:not(.js) [data-step-next], html:not(.js) [data-step-prev], html:not(.js) .s
 .ledger div { display: grid; grid-template-columns: minmax(130px, 200px) minmax(0, 1fr); gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--hair); }
 .ledger dt { padding-top: 4px; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-3); }
 .ledger dd { font: 600 1.1875rem/1.4 var(--serif); overflow-wrap: anywhere; }
+
+/* who each course is for: a ruled list like the ledger, reader on the left */
+.fit-list { border-top: 2px solid var(--ink); }
+.fit-list div { display: grid; grid-template-columns: minmax(160px, 240px) minmax(0, 1fr); gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--hair); }
+.fit-list dt { font: 600 1.1875rem/1.35 var(--serif); }
+.fit-list dd { color: var(--ink-2); }
+.fit-pick { display: block; width: fit-content; margin-top: 8px; color: var(--cobalt); font-weight: 600; }
 .account { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; font-size: 1.75rem !important; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
 
 /* close and footer */
@@ -597,6 +582,17 @@ html:not(.js) [data-step-next], html:not(.js) [data-step-prev], html:not(.js) .s
 .footer-grid a { display: flex; align-items: center; gap: 6px; min-height: 36px; color: #fff; text-decoration: none; }
 .footer-grid a:hover { text-decoration: underline; }
 .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 48px; padding-block: 22px; border-top: 1px solid rgba(255, 255, 255, 0.18); font-size: 0.875rem; }
+
+.footer-legal { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.footer-legal a, .footer-legal button { display: inline-flex; align-items: center; min-height: 36px; padding: 0; border: 0; background: none; color: #fff; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* cookie bar: stays until the visitor chooses; "Cài đặt cookie" in the footer opens it again */
+.cookie-bar { position: fixed; z-index: 90; left: 24px; bottom: 24px; width: min(460px, 100vw - 48px); padding: 20px 22px; background: #fff; color: var(--ink); border: 1px solid var(--ink); border-top: 4px solid var(--cobalt); }
+.cookie-bar[hidden] { display: none; }
+.cookie-bar h2 { margin: 0 0 6px; font: 700 1.125rem/1.3 var(--serif); }
+.cookie-bar p { margin: 0; font-size: 0.9375rem; line-height: 1.55; color: var(--ink-2); }
+.cookie-bar a { color: var(--cobalt); font-weight: 600; }
+.cookie-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
 
 .mobile-bar { display: none; }
 
@@ -650,15 +646,6 @@ html:not(.js) [data-step-next], html:not(.js) [data-step-prev], html:not(.js) .s
   .pkg.is-open .pkg-body { display: flex; }
   .pkg-deals li { grid-template-columns: auto minmax(0, 1fr); }
   .primary-nav a:not(.nav-cta):nth-child(n + 5) { display: none; }
-  /* the 08/12 and 28/12 captions overlap on a line narrower than ~1000px */
-  .timeline { display: grid; gap: 22px; height: auto; margin: 28px 0 40px; }
-  .tl-before, .tl-after { display: none; }
-  .tl-now { position: relative; left: auto; top: auto; width: auto; height: auto; }
-  .tl-now::before, .tl-now::after { display: none; }
-  .tl-now .tl-now-label, .tl-now[data-edge] .tl-now-label { position: static; display: inline-block; transform: none; }
-  .tl-mark, .tl-mark-1, .tl-mark-2 { position: relative; left: auto; top: auto; transform: none; padding: 0 0 0 38px; text-align: left; white-space: normal; }
-  .tl-mark::before, .tl-mark-2::before { left: 0; top: 0; margin-left: 0; }
-  .tl-mark small, .tl-mark-2 small { width: auto; max-width: none; margin: 3px 0 0; text-align: left; }
 }
 
 @media (max-width: 900px) {
@@ -677,6 +664,18 @@ html:not(.js) [data-step-next], html:not(.js) [data-step-prev], html:not(.js) .s
   .footer-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .mobile-bar { position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 2fr 1fr; gap: 8px; padding: 10px var(--gut) calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--hair); }
   .site-footer { padding-bottom: 76px; }
+  .footer-legal { flex-direction: column; align-items: flex-start; }
+  /* sits on the Đăng ký/Gọi bar (10 + 50 + 10 px and its 1 px border) instead of over it, so the bar's buttons stay in reach */
+  .cookie-bar { left: 0; right: 0; bottom: calc(71px + env(safe-area-inset-bottom)); width: auto; padding: 12px var(--gut); border-inline: 0; border-bottom: 1px solid var(--hair); }
+  .cookie-bar h2 { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .cookie-bar p { font-size: 0.8125rem; line-height: 1.45; }
+  .cookie-actions { margin-top: 10px; }
+  .cookie-actions .button { min-height: 44px; padding-block: 8px; }
+  .hero-price { display: block; margin: 0 0 14px; font: 600 1.0625rem/1.4 var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .hero-price strong { font-weight: 700; }
+  .hero-price .is-due { color: var(--signal); }
+  /* the title's sparkles stay off the price line above it */
+  .magic-star { top: max(0%, var(--star-top, 0%)); }
 }
 
 @media (max-width: 720px) {
@@ -701,16 +700,11 @@ html:not(.js) [data-step-next], html:not(.js) [data-step-prev], html:not(.js) .s
   .tab, .tab + .tab { padding: 14px 0; border-bottom: 1px solid var(--hair); box-shadow: inset 4px 0 0 transparent; padding-left: 14px; }
   .tab.is-active { box-shadow: inset 4px 0 0 var(--cobalt-deep); background: var(--cobalt); }
   .tabs { border-top: 2px solid var(--ink); }
-  /* Two short tabs stay side by side, so the form starts right under them. */
-  .tabs-reg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tabs-reg .tab { padding: 12px 10px 14px 14px; }
-  .tabs-reg .tab span { font-size: 1rem; }
-  .tabs-reg .tab strong { font-size: 0.875rem; line-height: 1.35; }
   .form-grid, .radio-grid, .choice-grid { grid-template-columns: minmax(0, 1fr); }
     .form-call { margin-left: 0; }
   .abstract { grid-template-columns: minmax(0, 1fr); }
   .abstract .is-wide { grid-column: auto; }
-  .ledger div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .ledger div, .fit-list div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
   .table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 16px 0; border-bottom: 1px solid var(--hair); }
   .table tbody th, .table tbody td { display: block; padding: 0; border: 0; }
@@ -829,28 +823,17 @@ html:not(.js) [data-step-next], html:not(.js) [data-step-prev], html:not(.js) .s
 .chat-people a + a { border-left: 1px solid var(--hair); }
 .chat-people a:hover { background: var(--plate); text-decoration: underline; }
 
-/* Zalo: one round button above the Messenger button opens the two advisers' Zalo links */
+/* Zalo: one round button above the Messenger button opens the hotline adviser's Zalo (Ms. Thảo) in one tap */
 .chat-bot { flex: none; width: 28px; height: 28px; }
 /* the Messenger mark is blue, so on the cobalt desktop button it sits on a white disc */
 svg.chat-bot { width: 34px; height: 34px; padding: 2px; border-radius: 50%; background: #fff; }
 .contact-fab { display: none; }
-.js .contact-fab { position: fixed; z-index: 56; right: 24px; bottom: 88px; display: block; }
+.js .contact-fab { position: fixed; z-index: 56; right: 24px; bottom: 88px; display: block; width: 56px; height: 56px; }
 .chat-open .contact-fab { display: none; }
-.contact-toggle { display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 1px solid var(--hair); border-radius: 50%; background: #fff; color: var(--ink); box-shadow: 0 4px 14px rgba(10, 30, 70, 0.18); cursor: pointer; }
-.contact-toggle:hover { border-color: var(--cobalt); }
-/* closed, the Zalo mark is the button itself; the white disc comes back only around the close cross */
-.contact-toggle[aria-expanded="false"] { border: 0; background: none; box-shadow: none; }
-.contact-toggle:focus-visible, .contact-menu a:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 3px; }
-.contact-marks { display: flex; gap: 2px; }
-.contact-marks .contact-logo { width: 56px; height: 56px; filter: drop-shadow(0 3px 8px rgba(10, 30, 70, 0.22)); }
-.contact-shut { display: none; width: 22px; height: 22px; }
-.contact-toggle[aria-expanded="true"] .contact-marks { display: none; }
-.contact-toggle[aria-expanded="true"] .contact-shut { display: block; }
-.contact-menu { position: absolute; right: 0; bottom: calc(100% + 10px); display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.contact-menu:not([hidden]) { animation: swap 0.28s var(--ease) both; }
-.contact-menu a { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 18px 8px 12px; border: 1px solid var(--hair); border-radius: 999px; background: #fff; color: var(--ink); font: 600 1rem/1.2 var(--sans); white-space: nowrap; text-decoration: none; box-shadow: 0 4px 14px rgba(10, 30, 70, 0.14); }
-.contact-menu a:hover { border-color: var(--cobalt); color: var(--cobalt); }
-.contact-menu .contact-logo { flex: none; width: 28px; height: 28px; }
+.contact-fab:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 3px; }
+.contact-fab .contact-logo { display: block; width: 56px; height: 56px; filter: drop-shadow(0 3px 8px rgba(10, 30, 70, 0.22)); }
+/* while the registration form is on screen the floating buttons stand aside (app.js sets the class) */
+.form-in-view .chat-launcher, .form-in-view .contact-fab { visibility: hidden; }
 
 @media (min-width: 901px) {
   .js .chat-launcher { position: fixed; z-index: 55; right: 24px; bottom: 24px; display: inline-flex; }
@@ -866,16 +849,23 @@ svg.chat-bot { width: 34px; height: 34px; padding: 2px; border-radius: 50%; back
   .js .mobile-bar .button { gap: 6px; padding-inline: 10px; white-space: nowrap; }
   .mobile-bar [data-chat-open] { display: none; }
   /* a round chat button floats above the bar's right end */
-  .js .chat-launcher { position: fixed; z-index: 55; right: var(--gut); bottom: calc(84px + env(safe-area-inset-bottom)); display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border-radius: 50%; }
+  /* --cookie-h: the open cookie bar's height (inline script in index.html), so both buttons ride above it */
+  .js .chat-launcher { position: fixed; z-index: 55; right: var(--gut); bottom: calc(84px + var(--cookie-h, 0px) + env(safe-area-inset-bottom)); display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border-radius: 50%; }
   /* on phones the Messenger mark is the button itself, as the Zalo one above it */
   .js .chat-launcher, .js .chat-launcher:hover { background: none; }
   .js .chat-launcher svg.chat-bot { width: 56px; height: 56px; padding: 0; background: none; filter: drop-shadow(0 3px 8px rgba(10, 30, 70, 0.22)); }
   /* the contact button sits above the chat button */
-  .js .contact-fab { right: var(--gut); bottom: calc(154px + env(safe-area-inset-bottom)); }
+  .js .contact-fab { right: var(--gut); bottom: calc(154px + var(--cookie-h, 0px) + env(safe-area-inset-bottom)); }
   /* rings keep spreading from the button's center while the page is open */
   .chat-launcher::before, .chat-launcher::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--cobalt); border-radius: 50%; opacity: 0; pointer-events: none; animation: ripple 1.6s cubic-bezier(0.33, 1, 0.68, 1) 0.6s infinite; }
   .chat-launcher::after { animation-delay: 1s; }
   .chat-launcher-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* on short screens (320 x 568, phones turned sideways) the lifted Zalo button would land on the header; there both buttons wait behind the open cookie bar */
+@media (max-width: 900px) and (max-height: 600px) {
+  .js .chat-launcher { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .js .contact-fab { bottom: calc(154px + env(safe-area-inset-bottom)); }
 }
 
 /* "Gọi Hotline" needs the icon room below 400px */
@@ -890,3 +880,66 @@ svg.chat-bot { width: 34px; height: 34px; padding: 2px; border-radius: 50%; back
   /* "Đăng ký tư vấn" (ads visitors) needs two lines at 320px. */
   .js .mobile-bar .button:first-child { white-space: normal; line-height: 1.15; text-align: center; }
 }
+
+/* R course: faculty gallery, December 2026 */
+.r-gallery {
+  --gallery-paper:#edf1e9; --gallery-ink:#20342f; --gallery-muted:#405950;
+  --gallery-line:#95a49a; background:var(--gallery-paper); color:var(--gallery-ink);
+}
+.r-gallery__inner { width:min(1110px, 100% - 2 * var(--gut, 24px)); margin-inline:auto; }
+.r-gallery__title { text-align:center; max-width:56ch; margin:0 auto clamp(30px,5vw,62px); }
+.r-gallery__title h2 { font-size:clamp(2.7rem,6.1vw,5.2rem); line-height:1.08; font-weight:400; letter-spacing:-.045em; }
+.r-gallery__grid { position:relative; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(44px,8vw,110px); }
+.r-gallery__grid::before { content:""; position:absolute; inset:14px auto 0 50%; width:1px; background:var(--gallery-line); }
+.r-gallery__person { min-width:0; }
+.r-gallery__frame { position:relative; overflow:hidden; display:grid; align-items:end; justify-items:center; margin:0;
+  height:clamp(225px,30vw,365px); border-radius:50% 50% 0 0 / 27% 27% 0 0; background:#d9e4de; border-bottom:1px solid var(--gallery-line); }
+.r-gallery__person--thach .r-gallery__frame { height:clamp(207px, calc(30vw - 18px), 347px); margin-top:18px; background:#e9e2ce; }
+.r-gallery__frame img { position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:auto; height:91%; max-width:92%; object-fit:contain; object-position:center bottom; }
+.r-gallery__meta { margin-top:22px; }
+.r-gallery__meta h3 { color:var(--gallery-ink); font-size:clamp(1.73rem, 3.6vw, 2.65rem); line-height:1.12; font-weight:400; text-wrap:wrap; }
+.r-gallery__degree { display:block; font:700 .88rem/1.35 var(--sans); margin-bottom:8px; color:var(--gallery-muted); }
+.r-gallery__aff { margin-top:9px; color:var(--gallery-muted); font-size:.91rem; line-height:1.5; }
+.r-gallery__aff span { display:block; }
+.r-gallery__bio { margin-top:17px; font-size:.92rem; }
+.r-gallery__bio summary { width:fit-content; min-height:44px; padding-block:10px; cursor:pointer; font-weight:650; color:var(--gallery-ink); text-decoration:underline; text-underline-offset:.2em; }
+.r-gallery__bio p { margin-top:12px; color:var(--gallery-muted); line-height:1.65; }
+@media(max-width:680px) {
+  .r-gallery__grid { grid-template-columns:minmax(0,1fr); gap:28px; }
+  .r-gallery__grid::before { display:none; }
+  .r-gallery__person+.r-gallery__person { border-top:1px solid var(--gallery-line); padding-top:28px; }
+  .r-gallery__frame,.r-gallery__person--thach .r-gallery__frame { height:clamp(190px,61vw,320px); margin:0; }
+  .r-gallery__meta { margin-top:16px; }
+  .r-gallery__bio { margin-top:8px; }
+}
+/* Portrait biographies: short facts always visible; copy revealed by native disclosure. */
+.r-gallery__highlights {
+  margin:clamp(16px,2.8vw,27px) 0 0;
+  padding:14px 0 13px; border-block:1px solid var(--gallery-line);
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0;
+}
+.r-gallery__highlights div { display:flex; flex-direction:column; gap:3px; padding-right:12px; }
+.r-gallery__highlights div+div { border-inline-start:1px solid var(--gallery-line); padding-inline-start:clamp(12px,3vw,24px); }
+.r-gallery__highlights dd { order:-1; color:var(--gallery-ink); font:400 clamp(1.6rem,3.7vw,2.1rem)/1.1 var(--serif); font-variant-numeric:lining-nums; }
+.r-gallery__highlights dt { color:var(--gallery-muted); font-size:.84rem; line-height:1.32; }
+.r-gallery__bio { margin-top:8px; }
+.r-gallery__bio summary { display:flex; align-items:center; justify-content:space-between; width:100%; gap:12px; min-height:48px;
+  padding-block:8px; list-style:none; color:var(--gallery-ink); font-weight:650; text-decoration:none; }
+.r-gallery__bio summary:hover { text-decoration:underline; }
+.r-gallery__bio summary::marker, .r-gallery__bio summary::-webkit-details-marker { display:none; content:""; }
+.r-gallery__bio summary::after { content:"+"; display:grid; place-items:center; width:28px; height:28px; flex:none;
+  border:1px solid var(--gallery-line); border-radius:50%; font-size:1.11rem; font-weight:400; line-height:1; }
+.r-gallery__bio[open] summary::after { content:"−"; }
+.r-gallery__hide, .r-gallery__bio[open] .r-gallery__show { display:none; }
+.r-gallery__bio[open] .r-gallery__hide { display:inline; }
+.r-gallery__bio-content { padding:18px clamp(13px,2.6vw,25px) 20px; border-left:2px solid var(--gallery-line); background:#f6f7f1; }
+.r-gallery__bio-content > div + div { margin-top:19px; }
+.r-gallery__bio-content h4 { color:var(--gallery-ink); font:600 1.03rem/1.3 var(--serif); }
+.r-gallery__bio-content p { margin-top:6px; color:#344a41; line-height:1.68; }
+.r-gallery__scholar { display:inline-flex; align-items:center; min-height:44px; margin-top:13px; gap:5px; color:var(--gallery-ink); font-weight:650; }
+@media(max-width:360px) {.r-gallery__highlights dt {font-size:.78rem;}}
+
+/* Keep each ScholarGPS profile beside the lecturer name. */
+.r-gallery__name-row { display:flex; flex-wrap:wrap; align-items:flex-end; column-gap:12px; row-gap:0; }
+.r-gallery__name-row h3 { min-width:0; }
+.r-gallery__name-row .r-gallery__scholar { flex:none; margin:0 0 0 auto; min-height:38px; font-size:.78rem; white-space:nowrap; }

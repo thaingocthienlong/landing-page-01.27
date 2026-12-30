@@ -21,6 +21,9 @@ var LEAD_HEADERS = ['Thời gian', 'Loại form', 'Họ và tên', 'Số điện
 // Added later, and only when a row has them: the assistant's conversation id and what the learner
 // told it. They sit wherever their headers are, so columns staff added to the tab are left alone.
 var LEAD_CHAT_HEADERS = ['Phiên trợ lý', 'Ghi chú trợ lý'];
+// Proof of consent (Nghị định 356/2025, Điều 6): the row's time, what the visitor ticked, and the policy version the page showed.
+// "Đồng ý nhận tin" is the separate, optional box for news of other courses; only "Có" there allows that use.
+var LEAD_CONSENT_HEADERS = ['Đồng ý xử lý', 'Đồng ý nhận tin', 'Phiên bản chính sách'];
 
 function handleConsult_(data) {
   var quick = data.form_type === 'dang_ky_nhanh';
@@ -102,6 +105,11 @@ function appendLead_(kind, name, phone, interest, format, data) {
   try {
     if (chat[0]) sheet.getRange(index, leadCol_(sheet, LEAD_CHAT_HEADERS), 1, 2).setNumberFormat('@').setValues([chat]);
   } catch (ignore) {}
+  // Only posts that passed the consent check reach here, so "Đồng ý xử lý" is always "Có".
+  try {
+    var consent = ['Có', data.marketing === true ? 'Có' : 'Không', clean_(data.consent_version)];
+    sheet.getRange(index, leadCol_(sheet, LEAD_CONSENT_HEADERS), 1, 3).setNumberFormat('@').setValues([consent]);
+  } catch (ignore) {}
   return { sheet: sheet, index: index, row: row, chat: chat };
 }
 
@@ -111,7 +119,7 @@ function leadChatSession_(data) {
   return /^[A-Za-z0-9_-]{8,64}$/.test(session) ? session : '';
 }
 
-// The column of headers[0] (the others follow it): "Phiên trợ lý" then "Ghi chú trợ lý", or "Email".
+// The column of headers[0] (the others follow it): "Phiên trợ lý" then "Ghi chú trợ lý", the consent columns, or "Email".
 // A tab without them gets them after its last used column.
 function leadCol_(sheet, headers) {
   var last = Math.max(sheet.getLastColumn(), LEAD_HEADERS.length);

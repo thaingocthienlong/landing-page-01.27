@@ -220,11 +220,12 @@ function receiptHtml_(r, course) {
       mailFacts_(facts),
       '<p style="margin:0 0 8px;' + MAIL_SERIF + 'font-size:19px;font-weight:600">Bước tiếp theo</p>' +
         mailText_('Viện Phương Nam (Ms. Vy/Ms. Thảo) sẽ liên hệ anh/chị qua Zalo/điện thoại để tư vấn các thông tin về khóa học và hướng dẫn các bước tiếp theo.'),
-      mailText_('Viện Phương Nam cam kết bảo mật tuyệt đối thông tin cá nhân của quý anh/chị và chỉ sử dụng thông tin nhận được để phục vụ cho việc quản lý khoá học.')
+      mailText_('Viện Phương Nam dùng thông tin anh/chị cung cấp để tư vấn, quản lý khóa học và cấp giấy chứng nhận, theo Chính sách bảo vệ dữ liệu cá nhân của Viện: <a href="' + POLICY_URL + '" style="color:#0a3d91">' + POLICY_URL.replace('https://', '') + '</a>.')
     ]);
 }
 
 var COURSE_URL = 'https://vienphuongnam.com.vn/phan-tich-du-lieu-voi-r/';
+var POLICY_URL = COURSE_URL + 'chinh-sach-bao-ve-du-lieu-ca-nhan.html';
 // [label, shown text, link] in the contact band of every learner email.
 var LEARNER_CONTACTS = [
   ['Văn phòng Viện Phương Nam', '(028) 2242 6789', 'tel:02822426789'],

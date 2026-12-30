@@ -11,10 +11,11 @@
     if (fb && typeof window.fbq === "function") window.fbq("track", fb.name, fb.params || {});
   };
 
-  const adsLeadConversion = (params = {}) => {
+  // key names a conversion label in VPN_TRACKING; gtag exists only after the visitor accepts cookies
+  const adsConversion = (key, params = {}) => {
     const t = window.VPN_TRACKING || {};
-    if (t.adsId && t.adsLeadLabel && typeof window.gtag === "function") {
-      window.gtag("event", "conversion", { send_to: `${t.adsId}/${t.adsLeadLabel}`, ...params });
+    if (t.adsId && t[key] && typeof window.gtag === "function") {
+      window.gtag("event", "conversion", { send_to: `${t.adsId}/${t[key]}`, ...params });
     }
   };
 
@@ -23,13 +24,7 @@
     const value = Number(((payload.package.match(/(\d{1,3}(?:\.\d{3})+)/) || [])[1] || "0").replace(/\./g, ""));
     track("generate_lead", { form_id: "consultation-form", currency: "VND", value, package: payload.package_id }, { name: "Lead", params: { currency: "VND", value, content_name: payload.package_id } });
     track("registration_complete", { currency: "VND", value, package: payload.package_id }, { name: "CompleteRegistration", params: { currency: "VND", value, content_name: payload.package_id } });
-    adsLeadConversion({ currency: "VND", value });
-  };
-
-  // A quick registration has no package yet: it is a Lead and the Ads lead conversion, not a CompleteRegistration.
-  const trackQuickRegistration = () => {
-    track("generate_lead", { form_id: "quick-form" }, { name: "Lead" });
-    adsLeadConversion();
+    adsConversion("adsLeadLabel", { currency: "VND", value });
   };
 
   /* ---------- ad attribution: the first UTM set seen in this tab session, sent with the registration form ---------- */
@@ -51,6 +46,8 @@
   // Set by the chat: the id of the visitor's conversation with the assistant, "" before they have said anything.
   let chatSession = () => "";
   const withAttribution = (formType, payload) => ({ ...payload, form_type: formType, chat_session: chatSession(), ...Object.fromEntries(ATTRIBUTION_KEYS.map((key) => [key, attribution[key] || ""])) });
+  // Sent with every form and kept in the Sheet as proof of what the visitor agreed to; change it when the policy page changes.
+  const CONSENT_VERSION = "CSBVDLCN 12/2026";
 
   // While a form waits on the server its button says so and shows a small spinner; the label comes back after.
   const setSending = (button, on) => {
@@ -71,36 +68,57 @@
     });
   };
 
-  /* ---------- Messenger button, and a round button that opens the advisers' Zalo links ---------- */
+  /* ---------- cookie bar: index.html loads the analytics and ad tags only after "Đồng ý" ---------- */
+
+  const setupCookieConsent = () => {
+    const bar = document.querySelector(".cookie-bar");
+    if (!bar) return;
+    const KEY = "vpn_cookie_consent";
+    let stored = null;
+    try { stored = window.localStorage.getItem(KEY); } catch { stored = null; }
+    let returnTo = null;
+    bar.addEventListener("click", (event) => {
+      const choice = event.target.closest("[data-cookie]")?.dataset.cookie;
+      if (!choice) return;
+      try { window.localStorage.setItem(KEY, choice); } catch { /* storage blocked: the choice holds for this page view only */ }
+      bar.hidden = true;
+      returnTo?.focus();
+      returnTo = null;
+      if (choice === "granted") {
+        window.vpnStartTracking?.();
+      } else if (window.vpnTrackingStarted) {
+        // tags already running cannot be unloaded, so drop their cookies and reload the page without them
+        const host = window.location.hostname.split(".");
+        const domains = ["", ...host.map((_, i) => `; domain=${host.slice(i).join(".")}`)];
+        document.cookie.split(";").map((pair) => pair.split("=")[0].trim()).filter((name) => /^(_ga|_gid|_gcl|_fbp|_fbc)/.test(name))
+          .forEach((name) => domains.forEach((domain) => { document.cookie = `${name}=; Max-Age=0; path=/${domain}`; }));
+        window.location.reload();
+      }
+    });
+    document.querySelectorAll("[data-cookie-settings]").forEach((button) => button.addEventListener("click", () => {
+      returnTo = button;
+      bar.hidden = false;
+      bar.querySelector("[data-cookie]").focus();
+    }));
+    if (stored !== "granted" && stored !== "denied") bar.hidden = false;
+  };
+
+  /* ---------- Messenger button, and a round Zalo button that opens the hotline adviser's Zalo ---------- */
 
   const trackContact = (link) => {
     const method = link.dataset.contactLink;
     track("contact_click", { method }, { name: "Contact", params: { content_name: method } });
+    // only the floating Zalo button counts in Google Ads (secondary action "Bấm Zalo trang đích khóa R"), not Messenger
+    if (link.matches(".contact-fab")) adsConversion("adsZaloLabel");
   };
 
   const setupContact = () => {
-    document.querySelectorAll(".chat-launcher[data-contact-link]").forEach((link) => link.addEventListener("click", () => trackContact(link)));
-    const root = document.querySelector("[data-contact]");
-    const toggle = root?.querySelector(".contact-toggle");
-    const menu = root?.querySelector(".contact-menu");
-    if (!toggle || !menu) return;
-    const setOpen = (open) => {
-      menu.hidden = !open;
-      toggle.setAttribute("aria-expanded", String(open));
-    };
-    toggle.addEventListener("click", () => setOpen(menu.hidden));
-    root.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape" || menu.hidden) return;
-      setOpen(false);
-      toggle.focus();
-    });
-    document.addEventListener("click", (event) => { if (!menu.hidden && !root.contains(event.target)) setOpen(false); });
-    menu.querySelectorAll("[data-contact-link]").forEach((link) => {
-      link.addEventListener("click", () => {
-        trackContact(link);
-        setOpen(false);
-      });
-    });
+    document.querySelectorAll(".chat-launcher[data-contact-link], .contact-fab[data-contact-link]").forEach((link) => link.addEventListener("click", () => trackContact(link)));
+    // the floating Messenger and Zalo buttons stand aside while the registration form is on screen, so they never sit on a field
+    const form = document.getElementById("consultation-form");
+    if (form && "IntersectionObserver" in window) {
+      new IntersectionObserver(([entry]) => document.documentElement.classList.toggle("form-in-view", entry.isIntersecting)).observe(form);
+    }
   };
 
   /* ---------- figures: seeded synthetic data, drawn as SVG ---------- */
@@ -929,8 +947,16 @@
 
     setScenario("r", { animate: false });
     syncHash();
-    lockHeight();
-    document.fonts?.ready.then(lockHeight);
+    // measuring every figure is the longest task at load on a phone, so it waits until the section comes near
+    const lockSoon = () => (document.fonts ? document.fonts.ready.then(lockHeight) : lockHeight());
+    if ("IntersectionObserver" in window) {
+      const near = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        near.disconnect();
+        lockSoon();
+      }, { rootMargin: "800px 0px" });
+      near.observe(panel);
+    } else lockSoon();
     let lockTimer = 0;
     window.addEventListener("resize", () => {
       window.clearTimeout(lockTimer);
@@ -1146,14 +1172,12 @@
     return run;
   })();
 
-  /* ---------- registration forms: the quick one (one step) and the full one (three steps), local validation ---------- */
+  /* ---------- registration form: three steps, local validation ---------- */
 
   const setupForm = (form) => {
     const error = form.querySelector(".feedback-error");
     const status = form.querySelector(".feedback-status");
     if (!error || !status || !sendWithDialog) return;
-    // The quick form is a lead an adviser calls back; the server files it like the assistant's phone card, with the email.
-    const quick = form.dataset.formType === "dang_ky_nhanh";
 
     const steps = [...form.querySelectorAll(".step")];
     const stepperItems = [...(form.closest(".registration-grid")?.querySelectorAll("[data-stepper-item]") || [])];
@@ -1213,7 +1237,7 @@
       const label = labelOf(control);
       if (control.validity.valueMissing) {
         const verb = control.matches('input[type="radio"], select, input[type="checkbox"]') ? "chọn" : "nhập";
-        return control.type === "checkbox" ? "Vui lòng xác nhận đã đọc và đồng ý với Chính sách bảo mật thông tin của Viện Phương Nam." : `Vui lòng ${verb} “${label}”.`;
+        return control.type === "checkbox" ? "Vui lòng đánh dấu ô đồng ý cho Viện dùng thông tin để tư vấn và đăng ký." : `Vui lòng ${verb} “${label}”.`;
       }
       if (control.name === "ngay_sinh_ngay") return hints.ngay_sinh_ngay;
       return `“${label}” chưa đúng định dạng. ${hints[control.name] || ""}`.trim();
@@ -1294,12 +1318,6 @@
       const get = (name) => String(data.get(name) || "").trim();
       const page = window.location.href.split("#")[0];
       const elapsed = Math.round((Date.now() - openedAt) / 1000);
-      if (quick) {
-        return {
-          ho_ten: get("ho_ten"), emailcontact: get("emailcontact"), so_dien_thoai: get("phoneregister"), huong_quan_tam: "Chưa rõ, cần tư vấn", hinh_thuc_hoc: "Chưa quyết định",
-          agreement: form.agreement.checked, page, elapsed, website: get("website"),
-        };
-      }
       const choice = form.querySelector('input[name="goi_dang_ky"]:checked')?.closest(".choice");
       const packageLabel = choice ? `${choice.querySelector("strong").textContent.trim()} (${choice.querySelector("small").textContent.trim()})` : "";
       return {
@@ -1307,7 +1325,7 @@
         phoneregister: get("phoneregister"), gioi_tinh: get("gioi_tinh"), ngay_sinh: birthText(), tinh_thanh: get("tinh_thanh"),
         vi_tri: get("vi_tri"), don_vi: get("don_vi"),
         biet_qua: get("biet_qua"), biet_qua_other: get("biet_qua_other"), agreement: form.agreement.checked,
-        page, elapsed, website: get("website"), dot: get("dot"),
+        marketing: form.marketing?.checked === true, consent_version: CONSENT_VERSION, page, elapsed, website: get("website"), dot: get("dot"),
       };
     };
 
@@ -1327,12 +1345,12 @@
         setSending(submitButton, true);
         form.setAttribute("aria-busy", "true");
         try {
-          const payload = withAttribution(quick ? "dang_ky_nhanh" : "dang_ky", collect());
+          const payload = withAttribution("dang_ky", collect());
           const response = await fetch(form.dataset.endpoint.trim(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
           const result = await response.json();
           if (!result.ok) throw new Error(result.error || "rejected");
           // A repeat within ten minutes is answered ok but was already counted.
-          if (!result.duplicate) (quick ? trackQuickRegistration : trackRegistration)(payload);
+          if (!result.duplicate) trackRegistration(payload);
           form.reset();
           syncSourceOther();
           show(0);
@@ -1381,8 +1399,6 @@
     });
     document.querySelectorAll("[data-pick-package]").forEach((link) => {
       link.addEventListener("click", () => {
-        // A chosen package belongs to the full form, the first (default) registration tab.
-        document.querySelector("#reg-tab-full")?.click();
         const radio = [...document.querySelectorAll('input[name="goi_dang_ky"]')].find((input) => input.value === link.dataset.pickPackage);
         if (!radio) return;
         radio.checked = true;
@@ -1391,7 +1407,7 @@
     });
   };
 
-  /* ---------- date helpers and expiring offers ---------- */
+  /* ---------- date helper ---------- */
 
   // today's calendar date in Vietnam, independent of the visitor's time zone
   const vnToday = () => {
@@ -1399,41 +1415,25 @@
     return { y, m, d };
   };
 
-  // offers tagged data-expires="YYYY-MM-DD" are struck through and greyed once that day has passed
-  const setupExpiry = () => {
-    const { y, m, d } = vnToday();
-    const today = Date.UTC(y, m - 1, d);
-    document.querySelectorAll("[data-expires]").forEach((el) => {
-      const [ey, em, ed] = el.dataset.expires.split("-").map(Number);
-      if (today <= Date.UTC(ey, em - 1, ed)) return;
-      el.classList.add("is-past");
-      if (el.textContent.trim()) el.append(Object.assign(document.createElement("span"), { className: "sr-only", textContent: " (đã hết hạn)" }));
-    });
-    const line = document.querySelector(".timeline");
-    if (line?.querySelector(".tl-before.is-past")) line.setAttribute("aria-label", line.getAttribute("aria-label") + ". Mốc ưu đãi 08/12/2026 đã qua");
-    if (line?.querySelector(".tl-after.is-past")) line.setAttribute("aria-label", line.getAttribute("aria-label") + ". Hạn chót 28/12/2026 đã qua");
-  };
+  /* ---------- who it is for, matched to the ad group ---------- */
 
-  /* ---------- "today" pointer on the discount timeline ---------- */
-
-  const setupTimelineNow = () => {
-    const pointer = document.querySelector("[data-timeline-now]");
-    const line = pointer?.closest(".timeline");
-    if (!pointer || !line) return;
-    // scale runs 01/10/2026 to the 28/12/2026 deadline, matching the bar proportions in CSS
-    const start = Date.UTC(2026, 9, 1);
-    const end = Date.UTC(2026, 11, 28);
-    const { y, m, d } = vnToday();
-    const ratio = Math.min(1, Math.max(0, (Date.UTC(y, m - 1, d) - start) / (end - start)));
-    const label = [d, m].map((n) => String(n).padStart(2, "0")).join("/") + "/" + y;
-    line.style.setProperty("--now", (ratio * 100).toFixed(2) + "%");
-    if (ratio < 0.1) pointer.dataset.edge = "start";
-    else if (ratio > 0.9) pointer.dataset.edge = "end";
-    const time = pointer.querySelector("time");
-    time.textContent = label;
-    time.dateTime = [y, m, d].map((n) => String(n).padStart(2, "0")).join("-");
-    line.setAttribute("aria-label", line.getAttribute("aria-label") + ". Hôm nay là " + label);
-    pointer.hidden = false;
+  // A visitor from a Google Ads group (utm_content) reads a line for that group under the byline, and its row comes first.
+  const setupFit = () => {
+    const lines = {
+      "gg-lv": "Dành cho học viên cao học, nghiên cứu sinh cần tự phân tích số liệu luận văn, luận án bằng R. Không cần biết lập trình.",
+      r: "Dành cho người đang dùng SPSS, Stata muốn chuyển sang R, phần mềm miễn phí. Không cần biết lập trình.",
+      yt: "Dành cho bác sĩ, dược sĩ, người làm nghiên cứu y khoa cần tự phân tích số liệu và đánh giá chi phí - hiệu quả bằng R.",
+      k2: "Dành cho nhà quản lí, bác sĩ, dược sĩ cần đánh giá chi phí - hiệu quả (QALY, ICER, mô hình Markov) bằng R.",
+      kt: "Dành cho người làm kinh tế, tài chính cần phân tích và dự báo dữ liệu theo thời gian bằng R.",
+      k3: "Dành cho người cần dự báo dữ liệu theo thời gian bằng R: exponential smoothing, ARIMA, Prophet.",
+      gd: "Dành cho người nghiên cứu giáo dục, khoa học xã hội cần tự phân tích số liệu bằng R. Không cần biết lập trình.",
+    };
+    const key = new URLSearchParams(window.location.search).get("utm_content");
+    if (!key) return;
+    const line = document.querySelector("[data-fit-line]");
+    if (line && Object.prototype.hasOwnProperty.call(lines, key)) line.textContent = lines[key];
+    const row = [...document.querySelectorAll("[data-fit]")].find((el) => el.dataset.fit.split(" ").includes(key));
+    row?.parentElement.prepend(row);
   };
 
   /* ---------- course outline: tabs, lesson accordion ---------- */
@@ -2035,13 +2035,11 @@
       log.scrollTop = 0;
     };
 
-    // What a visitor who comes back sees under their conversation: that it is still here, and how
-    // far the two dates of the notice are (08/12/2026 the discount, 28/12/2026 the deadline).
+    // What a visitor who comes back sees under their conversation: that it is still here, and when
+    // the deadline of the notice is (28/12/2026).
     const welcomeBack = () => {
       const { y, m, d } = vnToday();
-      const today = Date.UTC(y, m - 1, d);
-      const days = Math.round((Date.UTC(2026, 11, 8) - today) / 86400000);
-      const date = days > 0 ? `\n\nCòn ${days} ngày nữa là đến mốc ưu đãi 08/12/2026.` : today < Date.UTC(2026, 11, 28) ? "\n\nHạn chót đăng ký và hoàn tất học phí: trước ngày 28/12/2026." : "";
+      const date = Date.UTC(y, m - 1, d) < Date.UTC(2026, 11, 28) ? "\n\nHạn chót đăng ký và hoàn tất học phí: trước ngày 28/12/2026." : "";
       messagesOf(`Viện Phương Nam chào mừng anh/chị quay lại. Cuộc trò chuyện lần trước vẫn còn ở trên, anh/chị cứ hỏi tiếp.${date}`).forEach((part, i) => addMessage("bot", part, i > 0));
       addOptions(["Cách đăng ký", ...(state.messages.some((turn) => turn.content === LEAD_SENT) ? [] : ["Để lại số điện thoại"]), RESTART], 0);
     };
@@ -2190,14 +2188,13 @@
   setupTabs();
   setupPackages();
   setupOutline();
-  setupTimelineNow();
-  setupExpiry();
+  setupFit();
   setupSideNav();
   setupMobileNav();
-  wireTabs([...document.querySelectorAll("[data-reg-tab]")]);
   document.querySelectorAll(".reg-form").forEach(setupForm);
   setupCopy();
   setupChat();
   setupContact();
   setupTracking();
+  setupCookieConsent();
 })();
