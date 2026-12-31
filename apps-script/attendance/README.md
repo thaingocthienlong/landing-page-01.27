@@ -34,7 +34,8 @@ Khoảng 30 phút sau giờ học, lễ tân bấm **Xem danh sách** ở mục 
 
    Nhờ đó chỉ tài khoản của Viện mở được trang. Học viên tự quét thẻ của mình sẽ gặp trang đăng nhập Google.
 5. Chép link `/exec` vừa nhận vào dòng `var WEBAPP_URL = '';` trong `Code.gs` rồi lưu.
-6. Trên điện thoại của từng lễ tân: đăng nhập tài khoản Viện trong trình duyệt mặc định (Safari trên iPhone, Chrome trên Android), vì camera mở link bằng trình duyệt đó.
+6. Trên điện thoại của từng lễ tân: đăng nhập tài khoản Viện trong trình duyệt mặc định (Safari trên iPhone, Chrome trên Android), vì camera mở link bằng trình duyệt đó. Trình duyệt này chỉ đăng nhập **một** tài khoản Google: khi có thêm Gmail cá nhân, ứng dụng web Apps Script hay báo lỗi quyền hoặc nút Điểm danh, Xem danh sách không chạy. Mỗi lần quét mở một tab mới; đóng bớt tab giữa các buổi.
+7. Trong Sheet: Tệp > Cài đặt, chọn Ngôn ngữ và khu vực **Việt Nam**, múi giờ **GMT+07:00**. Nhờ đó ngày gõ tay đọc là ngày/tháng và công thức ở mục Cuối khóa dùng dấu `;`.
 
 Sửa `Code.gs` hay `Index.html` sau khi đã triển khai thì phải vào Triển khai > Quản lý triển khai > sửa > Phiên bản mới, trang điểm danh mới nhận bản sửa.
 
@@ -59,6 +60,8 @@ Cách cài máy chủ, Cloudflare Tunnel và tài khoản Zoom nằm trong repo 
    - Gói: lấy từ cột Mã gói (`Gói 1` đến `Gói 6`). Học viên chưa rõ gói thì không được đánh dấu `KĐK`, nên vào được Zoom mọi khóa.
    - Hình thức: `Trực tiếp` hoặc `Online`.
    - Số điện thoại: để gọi nhắc từ danh sách chưa điểm danh.
+   - Ngày sinh: lễ tân hỏi ngày sinh để xác nhận người quên thẻ. Thiếu cột này thì ứng dụng hiện "Ngày sinh chưa có" và không đối chiếu được.
+   - Đơn vị/ Cơ quan công tác: hiện dưới tên khi quét, giúp phân biệt hai người trùng tên.
 2. Thêm học viên Online vào danh sách email được phép của hệ thống e-learning. Họ tên ở đó phải trùng Họ và tên lót + Tên trên Sheet, vì đó là tên Zoom của học viên (có dấu hay không dấu đều khớp).
 3. Menu Điểm danh > **Chuẩn bị danh sách**:
    - Mỗi dòng có Mã học viên nhận một Link QR. Ứng dụng không tự cấp mã, để mã không trùng với mã đã gửi cho học viên.
@@ -92,6 +95,8 @@ File CSV và thư mục ảnh có danh sách học viên, nên để ngoài repo
 ## Mỗi buổi học
 
 Giờ học 08:30 đến 12:00 và 13:30 đến 17:00; ngày đầu tiên bắt đầu 08:00.
+
+Lễ khai giảng (08/01) và lễ bế giảng (17/01) tính như buổi học của K1 và K3. Chỉ học viên có khóa đó trong gói được ghi điểm danh và được vào Zoom; học viên khác gói bị báo `KĐK`, đúng như Ban tổ chức quyết định.
 
 **30 phút trước giờ học**
 
